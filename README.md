@@ -1,1 +1,9 @@
-# LiteBar
+# LiteBar (Windows)
+
+Tee topeltklõps failil Kaivita.bat. Midagi ei pea paigaldama, Windowsi enda C# kompilaator ehitab programmi.
+Seaded: tööriistariba hammasratas või parem klõps dokil. Seaded salvestuvad kausta %AppData%\LiteBar.
+Veateated: %AppData%\LiteBar\error.log
+
+Uuendused: LiteBar kontrollib seda hoidlat iga 5 minuti tagant, ehitab uue versiooni ja taaskäivitub.
+Uuenduse jaoks tuleb tõsta VERSION.txt (kujul AAAA-KK-PP-a) ja lisada uued .cs failid faili build.rsp.
+Automaatse uuendamise saab seadetes välja lülitada.
