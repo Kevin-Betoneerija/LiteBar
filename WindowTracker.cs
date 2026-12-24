@@ -60,7 +60,7 @@ namespace LiteBar
             return ExePath(pid);
         }
 
-        static string ExePath(uint pid)
+        public static string ExePath(uint pid)
         {
             string cached;
             if (pidCache.TryGetValue(pid, out cached)) return cached;

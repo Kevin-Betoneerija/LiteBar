@@ -25,10 +25,30 @@ namespace LiteBar
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LiteBar", "taskbar.state"); }
         }
 
+        static IntPtr explorerTray;
+
+        /// <summary>Windowsi enda tegumiriba aken (mitte LiteBari salveaken, millel on sama klassinimi).</summary>
+        public static IntPtr ExplorerTray()
+        {
+            if (explorerTray != IntPtr.Zero && Native.IsWindow(explorerTray)) return explorerTray;
+            uint own = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+            IntPtr h = IntPtr.Zero, other = IntPtr.Zero;
+            while ((h = Native.FindWindowEx(IntPtr.Zero, h, "Shell_TrayWnd", null)) != IntPtr.Zero)
+            {
+                uint pid;
+                Native.GetWindowThreadProcessId(h, out pid);
+                if (pid == own) continue;
+                string exe = WindowTracker.ExePath(pid);
+                if (exe != null && exe.EndsWith("\\explorer.exe", StringComparison.OrdinalIgnoreCase)) return explorerTray = h;
+                if (other == IntPtr.Zero) other = h;
+            }
+            return other;
+        }
+
         static List<IntPtr> TaskbarWindows()
         {
             List<IntPtr> list = new List<IntPtr>();
-            IntPtr h = Native.FindWindow("Shell_TrayWnd", null);
+            IntPtr h = ExplorerTray();
             if (h != IntPtr.Zero) list.Add(h);
             IntPtr prev = IntPtr.Zero;
             while ((prev = Native.FindWindowEx(IntPtr.Zero, prev, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero)
@@ -59,7 +79,7 @@ namespace LiteBar
         {
             if (hidden) return;
             Native.APPBARDATA d = NewData();
-            uint cur = (uint)(long)Native.SHAppBarMessage(ABM_GETSTATE, ref d);
+            uint cur = (uint)(long)TrayHost.AppBarMessage(ABM_GETSTATE, ref d);
             try
             {
                 // Kui eelmine käivitus lõppes õnnetult, kasuta salvestatud algset olekut
@@ -108,7 +128,7 @@ namespace LiteBar
             if (++hideCalls % 10 == 0)
             {
                 Native.APPBARDATA d = NewData();
-                uint st = (uint)(long)Native.SHAppBarMessage(ABM_GETSTATE, ref d);
+                uint st = (uint)(long)TrayHost.AppBarMessage(ABM_GETSTATE, ref d);
                 if ((st & 1) == 0) SetState(st | 1);
             }
             foreach (IntPtr h in TaskbarWindows()) HideHard(h);
@@ -117,9 +137,9 @@ namespace LiteBar
         static void SetState(uint state)
         {
             Native.APPBARDATA d = NewData();
-            d.hWnd = Native.FindWindow("Shell_TrayWnd", null);
+            d.hWnd = ExplorerTray();
             d.lParam = (IntPtr)state;
-            Native.SHAppBarMessage(ABM_SETSTATE, ref d);
+            TrayHost.AppBarMessage(ABM_SETSTATE, ref d);
         }
 
         public static void OpenStartMenu()

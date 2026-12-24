@@ -14,6 +14,9 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel x:Name="Row" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Stretch">
+            <Button x:Name="TrayButton" Style="{StaticResource BarButton}" Padding="7,0" Margin="1,2" ToolTip="Taustaäpid">
+                <TextBlock x:Name="TrayGlyph" Style="{StaticResource GlyphText}" FontSize="{DynamicResource ToolbarFont}" Text="&#xE70E;"/>
+            </Button>
             <Button x:Name="ClockButton" Style="{StaticResource BarButton}" Padding="8,0" Margin="1,2" ToolTip="Kalender / teavitused">
                 <TextBlock x:Name="ClockText" Foreground="{DynamicResource Fg}" FontSize="{DynamicResource ToolbarFont}" VerticalAlignment="Center"/>
             </Button>

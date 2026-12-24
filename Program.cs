@@ -115,7 +115,7 @@ namespace LiteBar
                 wait.Tick += delegate
                 {
                     tries++;
-                    if (Native.FindWindow("Shell_TrayWnd", null) != IntPtr.Zero || tries >= 160)
+                    if (ShellHelper.ExplorerTray() != IntPtr.Zero || tries >= 160)
                     {
                         wait.Stop();
                         startShell();

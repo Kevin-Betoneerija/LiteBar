@@ -29,6 +29,9 @@ Program.cs
 SettingsUi.cs
 Shell.cs
 ShellHelper.cs
+StartupApps.cs
 ToolbarUi.cs
+TrayHost.cs
+TrayPopup.cs
 Updater.cs
 WindowTracker.cs

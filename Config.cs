@@ -53,6 +53,7 @@ namespace LiteBar
         [Setting("Tööriistariba", "Nurkade ümardus", Min = 0, Max = 36)] public int ToolbarRadius { get; set; }
         [Setting("Tööriistariba", "Teksti suurus", Min = 9, Max = 24)] public int ToolbarFontSize { get; set; }
         [Setting("Tööriistariba", "Ikoonide suurus", Min = 10, Max = 32)] public int ToolbarIconSize { get; set; }
+        [Setting("Tööriistariba", "Näita noolt taustaäppidega")] public bool ShowTray { get; set; }
         [Setting("Tööriistariba", "Näita kella")] public bool ShowClock { get; set; }
         [Setting("Tööriistariba", "Kellaaja formaat")] public string ClockFormat { get; set; }
         [Setting("Tööriistariba", "Näita klaviatuuri keelt")] public bool ShowKeyboard { get; set; }
@@ -90,7 +91,7 @@ namespace LiteBar
             ToolbarEnabled = true; ToolbarPosition = "Bottom"; ToolbarAlign = "Right"; ToolbarFullWidth = false;
             ToolbarHeight = 32; ToolbarMargin = 4; ToolbarRadius = 10; ToolbarFontSize = 12; ToolbarIconSize = 15;
             ShowClock = true; ClockFormat = "ddd d MMM, HH:mm"; ShowKeyboard = true; ShowStatus = true;
-            ShowMenuButton = true;
+            ShowMenuButton = true; ShowTray = true;
 
             LauncherWidth = 820; LauncherHeight = 600; LauncherRadius = 22; LauncherIconSize = 32;
             LauncherPlacement = "Bottom"; LauncherHotkey = "Alt+Space"; ShowMedia = true; DisplayName = Environment.UserName;

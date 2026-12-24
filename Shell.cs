@@ -31,6 +31,8 @@ namespace LiteBar
             Dock.Win.Show();
             Launcher.Prepare();
 
+            TrayHost.Changed = TrayPopup.Refresh;
+            TrayHost.Anchor = Toolbar.TrayButtonRect;
             ApplyAll();
             ShellHelper.EnsureHidden();
 
@@ -42,7 +44,7 @@ namespace LiteBar
             // Peidab Windowsi enda riba pidevalt ja peidab dokki/riba täisekraanirakenduste ajaks
             hideTimer = new DispatcherTimer();
             hideTimer.Interval = TimeSpan.FromMilliseconds(200);
-            hideTimer.Tick += delegate { ShellHelper.EnsureHidden(); UpdateFullscreen(); };
+            hideTimer.Tick += delegate { ShellHelper.EnsureHidden(); RememberActiveApp(); UpdateFullscreen(); TrayPopup.CheckFocus(); };
             hideTimer.Start();
 
             debounce = new DispatcherTimer();
@@ -57,6 +59,7 @@ namespace LiteBar
             if (Dock != null) Dock.AppBar.Remove();
             if (Toolbar != null) Toolbar.AppBar.Remove();
             ShellHelper.RestoreSystemTaskbar();
+            TrayHost.Stop();   // ikoonid tagasi Windowsi ribale
         }
 
         public static void Exit() { Application.Current.Shutdown(); }
@@ -66,7 +69,7 @@ namespace LiteBar
         {
             get
             {
-                return suppressed || settings != null || (Launcher != null && Launcher.Win.IsVisible)
+                return suppressed || settings != null || (Launcher != null && Launcher.Win.IsVisible) || TrayPopup.IsOpen
                     || IsFullscreenForeground();
             }
         }
@@ -87,6 +90,7 @@ namespace LiteBar
             Toolbar.ApplyLayout();
             Launcher.ApplyLayout();
             ApplyPositions();
+            TrayHost.SetEnabled(ConfigStore.Current.Ui.ToolbarEnabled && ConfigStore.Current.Ui.ShowTray);
             Launcher.RegisterHotkey();
             Dock.Tick();
             Toolbar.Tick();
@@ -184,11 +188,30 @@ namespace LiteBar
             "explorer.exe", "shellexperiencehost.exe", "startmenuexperiencehost.exe", "searchhost.exe",
             "searchapp.exe", "textinputhost.exe", "shellhost.exe", "lockapp.exe" };
 
+        static readonly uint OwnPid = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+
         static bool IsOwnWindow(IntPtr h)
         {
             uint pid;
             Native.GetWindowThreadProcessId(h, out pid);
-            return pid == (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+            return pid == OwnPid;
+        }
+
+        static IntPtr lastApp;
+
+        /// <summary>Jätab meelde viimase aktiivse rakenduse akna. Klõps dokil viib fookuse dokile,
+        /// seega ilma selleta ei saaks teada, kas rakendus oli ees ja tuleb alla viia.</summary>
+        public static void RememberActiveApp()
+        {
+            IntPtr fg = Native.GetForegroundWindow();
+            if (fg == IntPtr.Zero) return;
+            if (IsOwnWindow(fg) && (settings == null || fg != new System.Windows.Interop.WindowInteropHelper(settings.Win).Handle)) return;
+            lastApp = fg;
+        }
+
+        public static IntPtr ActiveApp
+        {
+            get { RememberActiveApp(); return lastApp; }
         }
 
         /// <summary>Tõene ainult siis, kui ees on päris täisekraanirakendus (mäng, video) või nimekirjas olev rakendus.</summary>
@@ -258,6 +281,7 @@ namespace LiteBar
                 if (fs)
                 {
                     LogHide();
+                    TrayPopup.Hide();
                     if (ui.ToolbarEnabled) Native.ShowWindow(Toolbar.Hwnd, 0);   // SW_HIDE
                     if (ui.DockEnabled) Native.ShowWindow(Dock.Hwnd, 0);
                 }

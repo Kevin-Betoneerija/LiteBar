@@ -13,7 +13,7 @@ namespace LiteBar
         public AppBarHelper AppBar = new AppBarHelper();
 
         Border pill;
-        Button clockButton, keyboardButton, statusButton, menuButton;
+        Button trayButton, clockButton, keyboardButton, statusButton, menuButton;
         TextBlock clockText, kbText, batteryText;
 
         public IntPtr Hwnd { get { return new WindowInteropHelper(Win).Handle; } }
@@ -24,6 +24,7 @@ namespace LiteBar
         {
             Win = (Window)XamlLoader.Load("Toolbar.xaml");
             pill = Find<Border>("Pill");
+            trayButton = Find<Button>("TrayButton");
             clockButton = Find<Button>("ClockButton");
             keyboardButton = Find<Button>("KeyboardButton");
             statusButton = Find<Button>("StatusButton");
@@ -32,6 +33,7 @@ namespace LiteBar
             kbText = Find<TextBlock>("KbText");
             batteryText = Find<TextBlock>("BatteryText");
 
+            trayButton.Click += delegate { TrayPopup.Toggle(trayButton); };
             clockButton.Click += delegate { ShellHelper.WinCombo(0x4E); };       // Win+N
             keyboardButton.Click += delegate { ShellHelper.WinCombo(0x20); };    // Win+Tühik
             statusButton.Click += delegate { OpenMixer(); };                     // helitugevuse mikser
@@ -67,8 +69,28 @@ namespace LiteBar
         IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             if (msg == 0x007E) Shell.RequestApply();   // WM_DISPLAYCHANGE: ekraani seaded muutusid
-            if (msg == (int)TaskbarCreated) Shell.RequestApply();   // Explorer käivitus uuesti
+            if (msg == 0x0021) Shell.RememberActiveApp();   // WM_MOUSEACTIVATE
+            // Explorer käivitus uuesti (LiteBari enda teadet ei loe)
+            if (msg == (int)TaskbarCreated && (DateTime.UtcNow - TrayHost.BroadcastAt).TotalSeconds > 3)
+            {
+                Shell.RequestApply();
+                TrayHost.RebroadcastSoon();
+            }
             return IntPtr.Zero;
+        }
+
+        /// <summary>Noolenupu koht ekraanil pikslites.</summary>
+        public Native.RECT TrayButtonRect()
+        {
+            Native.RECT r = new Native.RECT();
+            try
+            {
+                Point a = trayButton.PointToScreen(new Point(0, 0));
+                Point b = trayButton.PointToScreen(new Point(trayButton.ActualWidth, trayButton.ActualHeight));
+                r.Left = (int)a.X; r.Top = (int)a.Y; r.Right = (int)b.X; r.Bottom = (int)b.Y;
+            }
+            catch { }
+            return r;
         }
 
         static Visibility Vis(bool v) { return v ? Visibility.Visible : Visibility.Collapsed; }
@@ -82,6 +104,8 @@ namespace LiteBar
             else if (ui.ToolbarAlign == "Center") align = HorizontalAlignment.Center;
 
             pill.HorizontalAlignment = ui.ToolbarFullWidth ? HorizontalAlignment.Stretch : align;
+            trayButton.Visibility = Vis(ui.ShowTray);
+            Find<TextBlock>("TrayGlyph").Text = ui.ToolbarPosition == "Top" ? "\uE70D" : "\uE70E";   // nool alla / üles
             clockButton.Visibility = Vis(ui.ShowClock);
             keyboardButton.Visibility = Vis(ui.ShowKeyboard);
             statusButton.Visibility = Vis(ui.ShowStatus);

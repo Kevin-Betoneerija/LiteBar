@@ -47,8 +47,16 @@ namespace LiteBar
             Win.SourceInitialized += delegate
             {
                 Native.SetWindowLong(Hwnd, -20, Native.GetWindowLong(Hwnd, -20) | 0x80);   // TOOLWINDOW
+                HwndSource.FromHwnd(Hwnd).AddHook(new HwndSourceHook(WndProc));
                 SyncPinned();
             };
+        }
+
+        static IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            // WM_MOUSEACTIVATE: klõps pole veel fookust dokile viinud, jäta meelde, mis aken oli ees
+            if (msg == 0x0021) Shell.RememberActiveApp();
+            return IntPtr.Zero;
         }
 
         public void ApplyLayout()
@@ -119,6 +127,24 @@ namespace LiteBar
             return exe != null && exe.EndsWith("ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>Mõne rakenduse otsetee viib käivitajale, aga aken kuulub teisele failile (Steam, Discord jt).</summary>
+        internal static bool BelongsTo(string pinnedExe, string runningExe)
+        {
+            if (string.IsNullOrEmpty(pinnedExe) || string.IsNullOrEmpty(runningExe)) return false;
+            try
+            {
+                string dir = Path.GetDirectoryName(pinnedExe);
+                if (string.IsNullOrEmpty(dir) || !runningExe.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase)) return false;
+                string p = Path.GetFileName(pinnedExe).ToLowerInvariant();
+                string r = Path.GetFileName(runningExe).ToLowerInvariant();
+                if (p == "update.exe") return r != "update.exe";                 // Discord, Slack jms
+                if (p == "steam.exe") return r == "steamwebhelper.exe";
+                if (p == "launcher.exe" || p == "launcherpatcher.exe") return r == "launcher.exe" || r == "opera.exe";
+            }
+            catch { }
+            return false;
+        }
+
         public void Tick()
         {
             if (!Win.IsVisible) return;
@@ -132,6 +158,19 @@ namespace LiteBar
                 List<WinInfo> g;
                 if (!groups.TryGetValue(key, out g)) { g = new List<WinInfo>(); groups[key] = g; }
                 g.Add(i);
+            }
+
+            foreach (BarItem item in Items)
+            {
+                if (!item.Pinned || groups.ContainsKey(item.Key)) continue;
+                foreach (string key in new List<string>(groups.Keys))
+                {
+                    if (!BelongsTo(item.ExePath, key)) continue;
+                    List<WinInfo> g;
+                    if (!groups.TryGetValue(item.Key, out g)) { g = new List<WinInfo>(); groups[item.Key] = g; }
+                    g.AddRange(groups[key]);
+                    groups.Remove(key);
+                }
             }
 
             for (int idx = Items.Count - 1; idx >= 0; idx--)
@@ -186,14 +225,13 @@ namespace LiteBar
 
         // ---------- Klõpsud ----------
 
-        static void ActivateWindow(IntPtr h, bool toggle)
+        static void Raise(IntPtr h)
         {
-            if (Native.IsIconic(h)) { Native.ShowWindow(h, 9); Native.SetForegroundWindow(h); }
-            else if (toggle && Native.GetForegroundWindow() == h) Native.ShowWindow(h, 6);   // minimeeri
-            else Native.SetForegroundWindow(h);
+            if (Native.IsIconic(h)) Native.ShowWindow(h, 9);   // taasta
+            Native.SetForegroundWindow(h);
         }
 
-        static void Launch(BarItem item)
+                static void Launch(BarItem item)
         {
             if (string.IsNullOrEmpty(item.FilePath)) return;
             try { Process.Start(new ProcessStartInfo(item.FilePath) { UseShellExecute = true }); } catch { }
@@ -207,20 +245,26 @@ namespace LiteBar
             if (item == null) return;
 
             if (item.Hwnds.Count == 0) { Launch(item); return; }
-            if (item.Hwnds.Count == 1) { ActivateWindow(item.Hwnds[0], true); return; }
 
-            List<WinInfo> infos = WindowTracker.Enumerate(Hwnd);
-            ContextMenu cm = new ContextMenu();
+            // Kui selle rakenduse aken oli ees, vii alla; muidu too esiplaanile
+            IntPtr active = Shell.ActiveApp;
+            IntPtr owner = active == IntPtr.Zero ? IntPtr.Zero : Native.GetAncestor(active, 3);   // GA_ROOTOWNER
             foreach (IntPtr h in item.Hwnds)
             {
-                IntPtr hh = h;
-                string title = "(aken)";
-                foreach (WinInfo wi in infos) if (wi.Hwnd == hh) title = wi.Title;
-                if (title.Length > 60) title = title.Substring(0, 60) + "…";
-                cm.Items.Add(Shell.MenuEntry(title, delegate { ActivateWindow(hh, false); }));
+                if ((h == active || h == owner) && !Native.IsIconic(h))
+                {
+                    Native.ShowWindow(h, 6);   // minimeeri
+                    return;
+                }
             }
-            cm.PlacementTarget = fe;
-            cm.IsOpen = true;
+
+            // Mitme akna puhul viimati kasutatud (kõige pealmine) nähtav aken
+            IntPtr target = item.Hwnds[0];
+            foreach (WinInfo wi in WindowTracker.Enumerate(Hwnd))
+            {
+                if (item.Hwnds.Contains(wi.Hwnd) && !Native.IsIconic(wi.Hwnd)) { target = wi.Hwnd; break; }
+            }
+            Raise(target);
         }
 
         void OnItemRightClick(object sender, MouseButtonEventArgs e)
@@ -231,6 +275,19 @@ namespace LiteBar
             if (item == null) return;
 
             ContextMenu cm = new ContextMenu();
+            if (item.Hwnds.Count > 1)
+            {
+                List<WinInfo> infos = WindowTracker.Enumerate(Hwnd);
+                foreach (IntPtr h in item.Hwnds)
+                {
+                    IntPtr hh = h;
+                    string title = "(aken)";
+                    foreach (WinInfo wi in infos) if (wi.Hwnd == hh) title = wi.Title;
+                    if (title.Length > 60) title = title.Substring(0, 60) + "\u2026";
+                    cm.Items.Add(Shell.MenuEntry(title, delegate { Raise(hh); }));
+                }
+                cm.Items.Add(new Separator());
+            }
             if (!string.IsNullOrEmpty(item.FilePath))
                 cm.Items.Add(Shell.MenuEntry(item.Hwnds.Count > 0 ? "Uus aken" : "Käivita", delegate { Launch(item); }));
 

@@ -23,7 +23,7 @@ namespace LiteBar
         {
             if (!registered) return;
             Native.APPBARDATA d = NewData();
-            Native.SHAppBarMessage(ABM_REMOVE, ref d);
+            TrayHost.AppBarMessage(ABM_REMOVE, ref d);
             registered = false;
         }
 
@@ -37,7 +37,7 @@ namespace LiteBar
             {
                 Native.APPBARDATA d = NewData();
                 d.uCallbackMessage = Native.RegisterWindowMessage("LiteBarAppBar");
-                Native.SHAppBarMessage(ABM_NEW, ref d);
+                TrayHost.AppBarMessage(ABM_NEW, ref d);
                 registered = true;
                 d.uEdge = top ? ABE_TOP : ABE_BOTTOM;
                 // Paigutame ise ekraani serva (ilma Windowsi enda riba arvestamata, sest see on peidetud)
@@ -45,7 +45,7 @@ namespace LiteBar
                 d.rc.Left = 0; d.rc.Right = sw;
                 if (top) { d.rc.Top = offsetPx; d.rc.Bottom = offsetPx + heightPx; }
                 else { d.rc.Top = sh - offsetPx - heightPx; d.rc.Bottom = sh - offsetPx; }
-                Native.SHAppBarMessage(ABM_SETPOS, ref d);
+                TrayHost.AppBarMessage(ABM_SETPOS, ref d);
                 rc = d.rc;
             }
             else

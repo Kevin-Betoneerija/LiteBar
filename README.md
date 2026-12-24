@@ -7,3 +7,5 @@ Veateated: %AppData%\LiteBar\error.log
 Uuendused: LiteBar kontrollib seda hoidlat iga 5 minuti tagant, ehitab uue versiooni ja taaskäivitub.
 Uuenduse jaoks tuleb tõsta VERSION.txt (kujul AAAA-KK-PP-a) ja lisada uued .cs failid faili build.rsp.
 Automaatse uuendamise saab seadetes välja lülitada.
+
+Kella kõrval olev nool avab taustaäppide ikoonid (saab seadetes välja lülitada).
