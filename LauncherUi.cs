@@ -22,7 +22,9 @@ namespace LiteBar
         public string Sub { get; set; }
         public string Glyph { get; set; }
         public string IconPath;
-        public string Path;                   // kui on rakendus (saab kinnitada)
+        public string Path;                   // rakenduse fail (saab kinnitada dokki)
+        public string PinId;                  // menüüsse kinnitamise tunnus
+        public string Category;               // avalehe kategooria (null = ei näidata)
         public Action Run;
 
         ImageSource icon;
@@ -51,7 +53,12 @@ namespace LiteBar
         TabKind tab = TabKind.Home;
         bool ready;
         List<LaunchEntry> apps;
-        bool indexStarted;
+        bool indexing;
+        DateTime indexedAt = DateTime.MinValue;
+        ScrollViewer homeView;
+        StackPanel homePanel;
+        string homeKey;
+        List<LaunchEntry> homeApps;
         List<LaunchEntry> settingsList = new List<LaunchEntry>();
         List<LaunchEntry> actionList = new List<LaunchEntry>();
         IntPtr hwnd;
@@ -77,6 +84,8 @@ namespace LiteBar
             emptyTitle = Find<TextBlock>("EmptyTitle");
             emptyHint = Find<TextBlock>("EmptyHint");
             resultList = Find<ListBox>("ResultList");
+            homeView = Find<ScrollViewer>("HomeView");
+            homePanel = Find<StackPanel>("HomePanel");
             emptyPanel = Find<FrameworkElement>("EmptyPanel");
             mediaPanel = Find<FrameworkElement>("MediaPanel");
             browseBtn = Find<FrameworkElement>("BrowseBtn");
@@ -102,6 +111,12 @@ namespace LiteBar
             hwnd = new WindowInteropHelper(Win).EnsureHandle();
             Native.SetWindowLong(hwnd, -20, Native.GetWindowLong(hwnd, -20) | 0x80);   // TOOLWINDOW
             HwndSource.FromHwnd(hwnd).AddHook(new HwndSourceHook(WndProc));
+
+            // Otsi rakendused mõni sekund pärast käivitumist, et menüü avaneks kohe täidetuna
+            System.Windows.Threading.DispatcherTimer warm = new System.Windows.Threading.DispatcherTimer();
+            warm.Interval = TimeSpan.FromSeconds(5);
+            warm.Tick += delegate { warm.Stop(); EnsureIndex(); };
+            warm.Start();
         }
 
         IntPtr WndProc(IntPtr h, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -159,6 +174,7 @@ namespace LiteBar
             searchBox.Text = "";
             tab = TabKind.Home;
             tabHome.IsChecked = true;
+            homeView.ScrollToTop();
             Win.Show();
             Win.Activate();
             Native.SetForegroundWindow(hwnd);
@@ -229,52 +245,162 @@ namespace LiteBar
             AddAction("Välju LiteBarist", "LiteBar", "\uE711", delegate { Shell.Exit(); });
         }
 
-        static LaunchEntry MakeAppEntry(string path)
-        {
-            LaunchEntry e = new LaunchEntry();
-            e.Name = System.IO.Path.GetFileNameWithoutExtension(path);
-            e.IconPath = path;
-            e.Path = path;
-            e.Run = delegate { OpenUri(path); };
-            return e;
-        }
-
-        static void ScanLnk(string dir, Dictionary<string, LaunchEntry> found, int depth)
-        {
-            try
-            {
-                foreach (string f in Directory.GetFiles(dir, "*.lnk"))
-                {
-                    string name = System.IO.Path.GetFileNameWithoutExtension(f);
-                    if (name.IndexOf("uninstall", StringComparison.OrdinalIgnoreCase) >= 0) continue;
-                    if (!found.ContainsKey(name)) found[name] = MakeAppEntry(f);
-                }
-                if (depth < 6)
-                    foreach (string d in Directory.GetDirectories(dir)) ScanLnk(d, found, depth + 1);
-            }
-            catch { }
-        }
-
-        /// <summary>Skaneerib Start-menüü kaustad üks kord taustal.</summary>
+        /// <summary>Otsib rakendused taustal; uuesti, kui eelmine otsing on üle 5 minuti vana.</summary>
         void EnsureIndex()
         {
-            if (indexStarted) return;
-            indexStarted = true;
-            ThreadPool.QueueUserWorkItem(delegate
+            if (indexing || (DateTime.UtcNow - indexedAt).TotalMinutes < 5) return;
+            indexing = true;
+            Thread t = new Thread(delegate()
             {
-                Dictionary<string, LaunchEntry> found = new Dictionary<string, LaunchEntry>(StringComparer.OrdinalIgnoreCase);
-                ScanLnk(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), found, 0);
-                ScanLnk(Environment.GetFolderPath(Environment.SpecialFolder.Programs), found, 0);
-                List<LaunchEntry> list = found.Values.OrderBy(delegate(LaunchEntry e) { return e.Name; }, StringComparer.CurrentCultureIgnoreCase).ToList();
-                Win.Dispatcher.Invoke(new Action(delegate { apps = list; Refresh(); }));
+                List<LaunchEntry> list = null;
+                try { list = AppIndex.Build(); }
+                catch (Exception ex) { Program.Log(ex); }
+                Win.Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    indexing = false;
+                    indexedAt = DateTime.UtcNow;
+                    if (list != null) apps = list;
+                    if (Win.IsVisible) Refresh();
+                }));
             });
+            t.SetApartmentState(ApartmentState.STA);   // Windowsi Shell-objektid nõuavad seda
+            t.IsBackground = true;
+            t.Start();
         }
 
-        List<LaunchEntry> HomeEntries()
+        // ---------- Avaleht kategooriatega ----------
+
+        List<LaunchEntry> PinnedEntries()
         {
             List<LaunchEntry> l = new List<LaunchEntry>();
-            foreach (string p in ConfigStore.Current.HomePins) l.Add(MakeAppEntry(p));
+            foreach (string p in ConfigStore.Current.HomePins)
+            {
+                LaunchEntry found = null;
+                if (apps != null)
+                    foreach (LaunchEntry a in apps)
+                        if (string.Equals(a.PinId, p, StringComparison.OrdinalIgnoreCase)) { found = a; break; }
+                l.Add(found ?? AppIndex.MakeEntry(p, null));
+            }
             return l;
+        }
+
+        /// <returns>Mitu rakendust avalehel on.</returns>
+        int BuildHome()
+        {
+            string key = string.Join("|", ConfigStore.Current.HomePins.ToArray()) + "|" + ConfigStore.Current.Ui.LauncherIconSize;
+            if (key == homeKey && apps == homeApps) return homePanel.Children.Count;
+            homeKey = key;
+            homeApps = apps;
+            homePanel.Children.Clear();
+
+            List<LaunchEntry> pins = PinnedEntries();
+            AddGroup("Kinnitatud", pins);
+            if (apps == null) return homePanel.Children.Count;
+            foreach (string category in AppIndex.Categories)
+            {
+                List<LaunchEntry> group = new List<LaunchEntry>();
+                foreach (LaunchEntry a in apps)
+                    if (a.Category == category && !pins.Contains(a)) group.Add(a);
+                // Mängude seas käivitajad (Steam jt) ette
+                if (category == AppIndex.Games)
+                    group = group.OrderByDescending(delegate(LaunchEntry a) { return a.Path != null && a.Path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase); }).ToList();
+                AddGroup(category, group);
+            }
+            return homePanel.Children.Count;
+        }
+
+        void AddGroup(string title, List<LaunchEntry> entries)
+        {
+            if (entries.Count == 0) return;
+            TextBlock header = new TextBlock();
+            header.Text = title;
+            header.FontSize = 12;
+            header.FontWeight = FontWeights.SemiBold;
+            header.Opacity = 0.65;
+            header.Margin = new Thickness(8, 8, 0, 4);
+            header.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+            homePanel.Children.Add(header);
+
+            WrapPanel wrap = new WrapPanel();
+            foreach (LaunchEntry en in entries) wrap.Children.Add(Tile(en));
+            homePanel.Children.Add(wrap);
+        }
+
+        Button Tile(LaunchEntry en)
+        {
+            double size = Math.Max(24, ConfigStore.Current.Ui.LauncherIconSize);
+
+            Grid picture = new Grid();
+            picture.Width = size;
+            picture.Height = size;
+            if (en.Icon != null)
+            {
+                Image img = new Image();
+                img.Source = en.Icon;
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                picture.Children.Add(img);
+            }
+            else
+            {
+                TextBlock glyph = new TextBlock();
+                glyph.Style = (Style)Application.Current.Resources["GlyphText"];
+                glyph.FontSize = size * 0.7;
+                glyph.Text = en.Glyph.Length > 0 ? en.Glyph : "\uE71D";
+                picture.Children.Add(glyph);
+            }
+
+            TextBlock name = new TextBlock();
+            name.Text = en.Name;
+            name.FontSize = 11;
+            name.TextAlignment = TextAlignment.Center;
+            name.HorizontalAlignment = HorizontalAlignment.Center;
+            name.MaxWidth = 86;
+            name.TextWrapping = TextWrapping.Wrap;
+            name.TextTrimming = TextTrimming.CharacterEllipsis;
+            name.LineHeight = 14;
+            name.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+            name.Height = 28;
+            name.Margin = new Thickness(0, 6, 0, 0);
+            name.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+
+            StackPanel content = new StackPanel();
+            content.Width = 86;
+            content.Children.Add(picture);
+            content.Children.Add(name);
+
+            Button b = new Button();
+            b.Style = (Style)Application.Current.Resources["BarButton"];
+            b.Padding = new Thickness(4, 8, 4, 4);
+            b.Margin = new Thickness(2);
+            b.Content = content;
+            b.ToolTip = en.Name;
+            b.Focusable = false;
+            b.Click += delegate { RunEntry(en); };
+            b.PreviewMouseRightButtonUp += delegate(object s, MouseButtonEventArgs e)
+            {
+                ShowEntryMenu(en, b);
+                e.Handled = true;
+            };
+            return b;
+        }
+
+        void ShowEntryMenu(LaunchEntry en, UIElement target)
+        {
+            if (en.PinId == null) return;
+            List<string> home = ConfigStore.Current.HomePins;
+            bool pinned = home.Contains(en.PinId, StringComparer.OrdinalIgnoreCase);
+
+            ContextMenu cm = new ContextMenu();
+            cm.Items.Add(Shell.MenuEntry(pinned ? "Eemalda menüüst" : "Kinnita menüüsse", delegate
+            {
+                if (pinned) home.RemoveAll(delegate(string p) { return string.Equals(p, en.PinId, StringComparison.OrdinalIgnoreCase); });
+                else home.Add(en.PinId);
+                ConfigStore.Save();
+                Refresh();
+            }));
+            if (en.Path != null) cm.Items.Add(Shell.MenuEntry("Kinnita dokki", delegate { Shell.PinToDock(en.Path); }));
+            cm.PlacementTarget = target;
+            cm.IsOpen = true;
         }
 
         // ---------- Otsing ----------
@@ -327,21 +453,27 @@ namespace LiteBar
         {
             if (!ready) return;
             string q = searchBox.Text.Trim();
+            bool home = q.Length == 0 && tab == TabKind.Home;
             List<LaunchEntry> list;
             if (q.Length > 0) list = Search(q);
-            else if (tab == TabKind.Home) list = HomeEntries();
+            else if (home) list = new List<LaunchEntry>();
             else if (tab == TabKind.Apps) list = apps ?? new List<LaunchEntry>();
             else if (tab == TabKind.Settings) list = settingsList;
             else list = actionList;
 
             resultList.ItemsSource = list;
             if (list.Count > 0) resultList.SelectedIndex = 0;
+            resultList.Visibility = Vis(!home);
 
-            bool showEmpty = q.Length == 0 && list.Count == 0 && (tab == TabKind.Home || tab == TabKind.Apps);
+            int homeCount = home ? BuildHome() : 0;
+            homeView.Visibility = Vis(home && homeCount > 0);
+
+            bool loading = apps == null && (home || tab == TabKind.Apps);
+            bool showEmpty = q.Length == 0 && (home ? homeCount == 0 : list.Count == 0 && tab == TabKind.Apps);
             emptyPanel.Visibility = Vis(showEmpty);
-            emptyTitle.Text = tab == TabKind.Apps ? "Laen rakendusi…" : "Su Home on tühi";
-            emptyHint.Text = tab == TabKind.Apps ? "" : "Tee vahelehel „Kõik rakendused“ rakendusel parem klõps ja vali „Kinnita menüüsse“.";
-            browseBtn.Visibility = Vis(tab == TabKind.Home);
+            emptyTitle.Text = loading ? "Laen rakendusi…" : "Rakendusi ei leitud";
+            emptyHint.Text = "";
+            browseBtn.Visibility = Visibility.Collapsed;
             placeholder.Visibility = Vis(searchBox.Text.Length == 0);
         }
 
@@ -476,21 +608,8 @@ namespace LiteBar
         void OnRowRightClick(object sender, MouseButtonEventArgs e)
         {
             LaunchEntry en = EntryUnderMouse(e);
-            if (en == null || en.Path == null) return;
-            List<string> home = ConfigStore.Current.HomePins;
-            bool pinned = home.Contains(en.Path, StringComparer.OrdinalIgnoreCase);
-
-            ContextMenu cm = new ContextMenu();
-            cm.Items.Add(Shell.MenuEntry(pinned ? "Eemalda menüüst" : "Kinnita menüüsse", delegate
-            {
-                if (pinned) home.RemoveAll(delegate(string p) { return string.Equals(p, en.Path, StringComparison.OrdinalIgnoreCase); });
-                else home.Add(en.Path);
-                ConfigStore.Save();
-                Refresh();
-            }));
-            cm.Items.Add(Shell.MenuEntry("Kinnita dokki", delegate { Shell.PinToDock(en.Path); }));
-            cm.PlacementTarget = resultList;
-            cm.IsOpen = true;
+            if (en == null || en.PinId == null) return;
+            ShowEntryMenu(en, resultList);
             e.Handled = true;
         }
     }

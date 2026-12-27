@@ -9,3 +9,4 @@ Uuenduse jaoks tuleb tõsta VERSION.txt (kujul AAAA-KK-PP-a) ja lisada uued .cs 
 Automaatse uuendamise saab seadetes välja lülitada.
 
 Kella kõrval olev nool avab taustaäppide ikoonid (saab seadetes välja lülitada).
+Menüü avaleht jagab rakendused automaatselt kategooriatesse.

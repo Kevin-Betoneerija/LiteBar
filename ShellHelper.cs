@@ -170,7 +170,7 @@ namespace LiteBar
         {
             if (!path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) return path;
             string cached;
-            if (lnkCache.TryGetValue(path, out cached)) return cached;
+            lock (lnkCache) if (lnkCache.TryGetValue(path, out cached)) return cached;
             string result = null;
             try
             {
@@ -184,7 +184,7 @@ namespace LiteBar
                 }
             }
             catch { }
-            lnkCache[path] = result;
+            lock (lnkCache) lnkCache[path] = result;
             return result;
         }
     }
