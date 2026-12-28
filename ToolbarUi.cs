@@ -13,7 +13,7 @@ namespace LiteBar
         public AppBarHelper AppBar = new AppBarHelper();
 
         Border pill;
-        Button trayButton, clockButton, keyboardButton, netButton, volumeButton, powerButton, bellButton, menuButton;
+        Button trayButton, clockButton, keyboardButton, netSoundButton, powerButton, bellButton, menuButton;
         TextBlock clockText, kbText, batteryText;
         System.Windows.Shapes.Path netIcon, volumeIcon;
 
@@ -28,8 +28,7 @@ namespace LiteBar
             trayButton = Find<Button>("TrayButton");
             clockButton = Find<Button>("ClockButton");
             keyboardButton = Find<Button>("KeyboardButton");
-            netButton = Find<Button>("NetButton");
-            volumeButton = Find<Button>("VolumeButton");
+            netSoundButton = Find<Button>("NetSoundButton");
             powerButton = Find<Button>("PowerButton");
             bellButton = Find<Button>("BellButton");
             menuButton = Find<Button>("MenuButton");
@@ -42,12 +41,11 @@ namespace LiteBar
             trayButton.Click += delegate { TrayPopup.Toggle(trayButton); };
             clockButton.Click += delegate { ShellHelper.WinCombo(0x4E); };       // Win+N
             keyboardButton.Click += delegate { ShellHelper.WinCombo(0x20); };    // Win+Tühik
-            netButton.Click += delegate { ControlCenter.Toggle(pill); };
-            volumeButton.Click += delegate { ControlCenter.Toggle(pill); };
+            netSoundButton.Click += delegate { ControlCenter.Toggle(pill); };
             menuButton.Click += delegate { ControlCenter.Toggle(pill); };
             ControlCenter.OverOpener = delegate
             {
-                return netButton.IsMouseOver || volumeButton.IsMouseOver || menuButton.IsMouseOver;
+                return netSoundButton.IsMouseOver || menuButton.IsMouseOver;
             };
             powerButton.Click += delegate
             {
@@ -56,7 +54,7 @@ namespace LiteBar
             bellButton.Click += delegate { Notifications.Toggle(pill); };
             Notifications.OverOpener = delegate { return bellButton.IsMouseOver; };
 
-            volumeButton.PreviewMouseWheel += delegate(object s, MouseWheelEventArgs e)
+            netSoundButton.PreviewMouseWheel += delegate(object s, MouseWheelEventArgs e)
             {
                 byte key = e.Delta > 0 ? (byte)0xAF : (byte)0xAE;   // helitugevus üles / alla
                 int steps = Math.Max(1, Math.Abs(e.Delta) / 120) * 2;
@@ -119,7 +117,7 @@ namespace LiteBar
             trayButton.Visibility = Vis(ui.ShowTray);
             clockButton.Visibility = Vis(ui.ShowClock);
             keyboardButton.Visibility = Vis(ui.ShowKeyboard);
-            netButton.Visibility = volumeButton.Visibility = powerButton.Visibility
+            netSoundButton.Visibility = powerButton.Visibility
                 = bellButton.Visibility = Vis(ui.ShowStatus);
             menuButton.Visibility = Vis(ui.ShowMenuButton);
         }
@@ -140,11 +138,13 @@ namespace LiteBar
                 int kind = Net.Kind(out adapter);
                 netIcon.Data = Icons.Get(kind == 2 ? "IcoBarWifi" : "IcoNetwork");
                 netIcon.Opacity = kind == 0 ? 0.45 : 1;
-                netButton.ToolTip = kind == 0 ? "Võrguühendust pole" : "Ühendatud: " + adapter;
                 double level;
                 bool muted;
                 bool ok = AudioDevice.Speaker.TryGet(out level, out muted);
                 volumeIcon.Data = Icons.Get(Icons.Speaker(ok, level, muted));
+                string network = kind == 0 ? "Võrguühendust pole" : "Ühendatud: " + adapter;
+                string sound = !ok ? "Heliseadet pole" : muted ? "Heli vaigistatud" : "Heli " + Math.Round(level * 100) + "%";
+                netSoundButton.ToolTip = network + "\n" + sound + " (hiireratas muudab)";
                 Native.SYSTEM_POWER_STATUS ps;
                 if (Native.GetSystemPowerStatus(out ps) && ps.BatteryFlag != 128 && ps.BatteryLifePercent <= 100)
                     batteryText.Text = ps.BatteryLifePercent + "%" + (ps.ACLineStatus == 1 ? " \u26A1" : "");

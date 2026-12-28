@@ -10,5 +10,5 @@ Automaatse uuendamise saab seadetes välja lülitada.
 
 Kella kõrval olev nool avab taustaäppide ikoonid (saab seadetes välja lülitada).
 Menüü avaleht jagab rakendused automaatselt kategooriatesse.
-Riba võrgu, heli ja liugurite ikoon avavad kiirseadete akna (Bluetooth, Wi-Fi, leviala, HDR, tume režiim, öövalgus, heledus, heli, mikrofon, seaded, toide).
+Riba võrgu ja heli ühine nupp (hiireratas muudab helitugevust) ning liugurite nupp avavad kiirseadete akna (Bluetooth, Wi-Fi, leviala, HDR, tume režiim, öövalgus, heledus, heli, mikrofon, seaded, toide).
 Kellukese ikoon näitab teavitusi ilma kalendrita (loeb Windowsi teavituste andmebaasi ainult sinu arvutis). Kalender avaneb kella pealt.
