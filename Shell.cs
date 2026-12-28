@@ -370,11 +370,18 @@ namespace LiteBar
             ContextMenu cm = new ContextMenu();
             cm.Items.Add(MenuEntry("Ava menüü", ToggleLauncher));
             cm.Items.Add(MenuEntry("Seaded", OpenSettings));
+            cm.Items.Add(MenuEntry("Windowsi seaded", OpenWindowsSettings));
             cm.Items.Add(MenuEntry("Kontrolli uuendusi (" + Updater.CurrentVersion + ")", delegate { Updater.Check(true); }));
             cm.Items.Add(new Separator());
             cm.Items.Add(MenuEntry("Välju LiteBarist", Exit));
             cm.PlacementTarget = target;
             cm.IsOpen = true;
+        }
+
+        static void OpenWindowsSettings()
+        {
+            ControlCenter.Hide();
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:") { UseShellExecute = true }); } catch { }
         }
 
         public static MenuItem MenuEntry(string header, Action action)

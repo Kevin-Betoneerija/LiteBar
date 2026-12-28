@@ -1,7 +1,7 @@
 # LiteBar (Windows)
 
 Tee topeltklõps failil Kaivita.bat. Midagi ei pea paigaldama, Windowsi enda C# kompilaator ehitab programmi.
-Seaded: tööriistariba hammasratas või parem klõps dokil. Seaded salvestuvad kausta %AppData%\LiteBar.
+Seaded: parem klõps ribal või dokil (ka kiirseadete akna hammasratas). Seaded salvestuvad kausta %AppData%\LiteBar.
 Veateated: %AppData%\LiteBar\error.log
 
 Uuendused: LiteBar kontrollib seda hoidlat iga 5 minuti tagant, ehitab uue versiooni ja taaskäivitub.
@@ -10,4 +10,4 @@ Automaatse uuendamise saab seadetes välja lülitada.
 
 Kella kõrval olev nool avab taustaäppide ikoonid (saab seadetes välja lülitada).
 Menüü avaleht jagab rakendused automaatselt kategooriatesse.
-Riba võrgu ja heli ikoon avab juhtimiskeskuse (Wi-Fi, Bluetooth, lennurežiim, muusika, heledus, helitugevus).
+Riba Bluetoothi, võrgu, heli ja liugurite ikoon avavad kiirseadete akna (Bluetooth, Wi-Fi, leviala, HDR, tume režiim, öövalgus, heledus, heli, mikrofon, seaded, toide).

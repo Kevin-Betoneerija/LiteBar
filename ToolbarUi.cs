@@ -13,8 +13,9 @@ namespace LiteBar
         public AppBarHelper AppBar = new AppBarHelper();
 
         Border pill;
-        Button trayButton, clockButton, keyboardButton, statusButton, menuButton;
-        TextBlock clockText, kbText, batteryText, netText, volumeText;
+        Button trayButton, clockButton, keyboardButton, btButton, netButton, volumeButton, powerButton, bellButton, menuButton;
+        TextBlock clockText, kbText, batteryText;
+        System.Windows.Shapes.Path netIcon, volumeIcon;
 
         public IntPtr Hwnd { get { return new WindowInteropHelper(Win).Handle; } }
 
@@ -27,21 +28,36 @@ namespace LiteBar
             trayButton = Find<Button>("TrayButton");
             clockButton = Find<Button>("ClockButton");
             keyboardButton = Find<Button>("KeyboardButton");
-            statusButton = Find<Button>("StatusButton");
+            btButton = Find<Button>("BtButton");
+            netButton = Find<Button>("NetButton");
+            volumeButton = Find<Button>("VolumeButton");
+            powerButton = Find<Button>("PowerButton");
+            bellButton = Find<Button>("BellButton");
             menuButton = Find<Button>("MenuButton");
             clockText = Find<TextBlock>("ClockText");
             kbText = Find<TextBlock>("KbText");
             batteryText = Find<TextBlock>("BatteryText");
-            netText = Find<TextBlock>("StatusNet");
-            volumeText = Find<TextBlock>("StatusVolume");
+            netIcon = Find<System.Windows.Shapes.Path>("NetIcon");
+            volumeIcon = Find<System.Windows.Shapes.Path>("VolumeIcon");
 
             trayButton.Click += delegate { TrayPopup.Toggle(trayButton); };
             clockButton.Click += delegate { ShellHelper.WinCombo(0x4E); };       // Win+N
             keyboardButton.Click += delegate { ShellHelper.WinCombo(0x20); };    // Win+Tühik
-            statusButton.Click += delegate { ControlCenter.Toggle(statusButton); };
-            menuButton.Click += delegate(object s, RoutedEventArgs e) { Shell.ShowMainMenu((FrameworkElement)s); };
+            btButton.Click += delegate { ControlCenter.Toggle(pill); };
+            netButton.Click += delegate { ControlCenter.Toggle(pill); };
+            volumeButton.Click += delegate { ControlCenter.Toggle(pill); };
+            menuButton.Click += delegate { ControlCenter.Toggle(pill); };
+            ControlCenter.OverOpener = delegate
+            {
+                return btButton.IsMouseOver || netButton.IsMouseOver || volumeButton.IsMouseOver || menuButton.IsMouseOver;
+            };
+            powerButton.Click += delegate
+            {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:powersleep") { UseShellExecute = true }); } catch { }
+            };
+            bellButton.Click += delegate { ShellHelper.WinCombo(0x4E); };        // Win+N
 
-            statusButton.PreviewMouseWheel += delegate(object s, MouseWheelEventArgs e)
+            volumeButton.PreviewMouseWheel += delegate(object s, MouseWheelEventArgs e)
             {
                 byte key = e.Delta > 0 ? (byte)0xAF : (byte)0xAE;   // helitugevus üles / alla
                 int steps = Math.Max(1, Math.Abs(e.Delta) / 120) * 2;
@@ -102,10 +118,10 @@ namespace LiteBar
 
             pill.HorizontalAlignment = ui.ToolbarFullWidth ? HorizontalAlignment.Stretch : align;
             trayButton.Visibility = Vis(ui.ShowTray);
-            Find<TextBlock>("TrayGlyph").Text = ui.ToolbarPosition == "Top" ? "\uE70D" : "\uE70E";   // nool alla / üles
             clockButton.Visibility = Vis(ui.ShowClock);
             keyboardButton.Visibility = Vis(ui.ShowKeyboard);
-            statusButton.Visibility = Vis(ui.ShowStatus);
+            btButton.Visibility = netButton.Visibility = volumeButton.Visibility = powerButton.Visibility
+                = bellButton.Visibility = Vis(ui.ShowStatus);
             menuButton.Visibility = Vis(ui.ShowMenuButton);
         }
 
@@ -122,11 +138,14 @@ namespace LiteBar
             if (ui.ShowStatus)
             {
                 string adapter;
-                netText.Text = Glyphs.Network(Net.Kind(out adapter));
+                int kind = Net.Kind(out adapter);
+                netIcon.Data = Icons.Get(kind == 2 ? "IcoBarWifi" : "IcoNetwork");
+                netIcon.Opacity = kind == 0 ? 0.45 : 1;
+                netButton.ToolTip = kind == 0 ? "Võrguühendust pole" : "Ühendatud: " + adapter;
                 double level;
                 bool muted;
-                bool ok = Volume.TryGet(out level, out muted);
-                volumeText.Text = Glyphs.Volume(ok, level, muted);
+                bool ok = AudioDevice.Speaker.TryGet(out level, out muted);
+                volumeIcon.Data = Icons.Get(Icons.Speaker(ok, level, muted));
                 Native.SYSTEM_POWER_STATUS ps;
                 if (Native.GetSystemPowerStatus(out ps) && ps.BatteryFlag != 128 && ps.BatteryLifePercent <= 100)
                     batteryText.Text = ps.BatteryLifePercent + "%" + (ps.ACLineStatus == 1 ? " \u26A1" : "");

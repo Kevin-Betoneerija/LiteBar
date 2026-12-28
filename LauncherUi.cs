@@ -197,12 +197,12 @@ namespace LiteBar
             try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); } catch { }
         }
 
-        static void RunProcess(string file, string args)
+        internal static void RunProcess(string file, string args)
         {
             try { Process.Start(new ProcessStartInfo(file, args) { UseShellExecute = true }); } catch { }
         }
 
-        static bool Confirm(string text)
+        internal static bool Confirm(string text)
         {
             return MessageBox.Show(text, "LiteBar", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
         }
