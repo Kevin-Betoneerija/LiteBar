@@ -24,9 +24,10 @@
                 <TextBlock x:Name="KbText" Foreground="{DynamicResource Fg}" FontSize="{DynamicResource ToolbarFont}" VerticalAlignment="Center"/>
             </Button>
             <Button x:Name="StatusButton" Style="{StaticResource BarButton}" Padding="8,0" Margin="1,2"
-                    ToolTip="Helitugevus (hiireratas muudab, klõps avab mikseri)">
+                    ToolTip="Juhtimiskeskus (hiireratas muudab helitugevust)">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Style="{StaticResource GlyphText}" FontSize="{DynamicResource ToolbarIcon}" Text="&#xE767;"/>
+                    <TextBlock x:Name="StatusNet" Style="{StaticResource GlyphText}" FontSize="{DynamicResource ToolbarIcon}" Text="&#xE839;"/>
+                    <TextBlock x:Name="StatusVolume" Style="{StaticResource GlyphText}" FontSize="{DynamicResource ToolbarIcon}" Text="&#xE767;" Margin="10,0,0,0"/>
                     <TextBlock x:Name="BatteryText" Foreground="{DynamicResource Fg}" FontSize="{DynamicResource ToolbarFont}"
                                VerticalAlignment="Center" Margin="10,0,0,0"/>
                 </StackPanel>

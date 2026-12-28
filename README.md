@@ -10,3 +10,4 @@ Automaatse uuendamise saab seadetes välja lülitada.
 
 Kella kõrval olev nool avab taustaäppide ikoonid (saab seadetes välja lülitada).
 Menüü avaleht jagab rakendused automaatselt kategooriatesse.
+Riba võrgu ja heli ikoon avab juhtimiskeskuse (Wi-Fi, Bluetooth, lennurežiim, muusika, heledus, helitugevus).

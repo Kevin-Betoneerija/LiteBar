@@ -16,12 +16,14 @@
 /resource:Toolbar.xaml,Toolbar.xaml
 /resource:Launcher.xaml,Launcher.xaml
 /resource:Settings.xaml,Settings.xaml
+/resource:ControlCenter.xaml,ControlCenter.xaml
 /resource:VERSION.txt,VERSION.txt
 AppBarHelper.cs
 AppIndex.cs
 AutoStart.cs
 BarItem.cs
 Config.cs
+ControlCenter.cs
 DockUi.cs
 IconCache.cs
 LauncherUi.cs
@@ -31,6 +33,7 @@ SettingsUi.cs
 Shell.cs
 ShellHelper.cs
 StartupApps.cs
+SystemControls.cs
 ToolbarUi.cs
 TrayHost.cs
 TrayPopup.cs

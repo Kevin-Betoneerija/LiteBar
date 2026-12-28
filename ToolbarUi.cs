@@ -14,7 +14,7 @@ namespace LiteBar
 
         Border pill;
         Button trayButton, clockButton, keyboardButton, statusButton, menuButton;
-        TextBlock clockText, kbText, batteryText;
+        TextBlock clockText, kbText, batteryText, netText, volumeText;
 
         public IntPtr Hwnd { get { return new WindowInteropHelper(Win).Handle; } }
 
@@ -32,11 +32,13 @@ namespace LiteBar
             clockText = Find<TextBlock>("ClockText");
             kbText = Find<TextBlock>("KbText");
             batteryText = Find<TextBlock>("BatteryText");
+            netText = Find<TextBlock>("StatusNet");
+            volumeText = Find<TextBlock>("StatusVolume");
 
             trayButton.Click += delegate { TrayPopup.Toggle(trayButton); };
             clockButton.Click += delegate { ShellHelper.WinCombo(0x4E); };       // Win+N
             keyboardButton.Click += delegate { ShellHelper.WinCombo(0x20); };    // Win+Tühik
-            statusButton.Click += delegate { OpenMixer(); };                     // helitugevuse mikser
+            statusButton.Click += delegate { ControlCenter.Toggle(statusButton); };
             menuButton.Click += delegate(object s, RoutedEventArgs e) { Shell.ShowMainMenu((FrameworkElement)s); };
 
             statusButton.PreviewMouseWheel += delegate(object s, MouseWheelEventArgs e)
@@ -57,11 +59,6 @@ namespace LiteBar
                 Native.SetWindowLong(Hwnd, -20, Native.GetWindowLong(Hwnd, -20) | 0x80);   // TOOLWINDOW
                 HwndSource.FromHwnd(Hwnd).AddHook(new HwndSourceHook(WndProc));
             };
-        }
-
-        static void OpenMixer()
-        {
-            try { System.Diagnostics.Process.Start("sndvol.exe"); } catch { }
         }
 
         static readonly uint TaskbarCreated = Native.RegisterWindowMessage("TaskbarCreated");
@@ -124,10 +121,17 @@ namespace LiteBar
             if (ui.ShowKeyboard) kbText.Text = KeyboardLayoutName();
             if (ui.ShowStatus)
             {
+                string adapter;
+                netText.Text = Glyphs.Network(Net.Kind(out adapter));
+                double level;
+                bool muted;
+                bool ok = Volume.TryGet(out level, out muted);
+                volumeText.Text = Glyphs.Volume(ok, level, muted);
                 Native.SYSTEM_POWER_STATUS ps;
                 if (Native.GetSystemPowerStatus(out ps) && ps.BatteryFlag != 128 && ps.BatteryLifePercent <= 100)
                     batteryText.Text = ps.BatteryLifePercent + "%" + (ps.ACLineStatus == 1 ? " \u26A1" : "");
                 else batteryText.Text = "";
+                batteryText.Visibility = Vis(batteryText.Text.Length > 0);
             }
         }
 

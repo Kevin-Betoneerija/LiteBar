@@ -16,7 +16,6 @@ namespace LiteBar
         static WrapPanel panel;
         static TextBlock empty;
         static FrameworkElement anchor;
-        static DateTime hiddenAt = DateTime.MinValue;
         static List<StartupApp> startup = new List<StartupApp>();
         static bool doubleClick, hadFocus;
 
@@ -25,8 +24,6 @@ namespace LiteBar
         public static void Toggle(FrameworkElement button)
         {
             if (IsOpen) { Hide(); return; }
-            // Klõps noolel sulges akna just ise (kaotas fookuse): ära ava kohe uuesti
-            if ((DateTime.UtcNow - hiddenAt).TotalMilliseconds < 300) return;
             anchor = button;
             if (win == null) Create();
             startup = StartupApps.Running();
@@ -35,7 +32,7 @@ namespace LiteBar
             win.Top = -10000;
             hadFocus = false;
             win.Show();
-            Place();
+            Flyout.Place(win, anchor);
             win.Activate();
             Native.SetForegroundWindow(new WindowInteropHelper(win).Handle);
         }
@@ -43,20 +40,12 @@ namespace LiteBar
         public static void Hide()
         {
             if (!IsOpen) return;
-            hiddenAt = DateTime.UtcNow;
             win.Hide();
         }
 
-        /// <summary>Varuvariant Deactivated sündmusele: sulge, kui fookus on läinud teisele programmile.</summary>
         public static void CheckFocus()
         {
-            if (!IsOpen) return;
-            IntPtr fg = Native.GetForegroundWindow();
-            if (fg == IntPtr.Zero) return;
-            uint pid;
-            Native.GetWindowThreadProcessId(fg, out pid);
-            if (pid == (uint)Process.GetCurrentProcess().Id) hadFocus = true;
-            else if (hadFocus) Hide();
+            if (IsOpen && Flyout.LostFocus(ref hadFocus)) Hide();
         }
 
         /// <summary>Ikoonid muutusid: uuenda, kui aken on lahti.</summary>
@@ -64,7 +53,7 @@ namespace LiteBar
         {
             if (!IsOpen) return;
             Fill();
-            Place();
+            Flyout.Place(win, anchor);
         }
 
         static void Create()
@@ -111,7 +100,8 @@ namespace LiteBar
                 IntPtr h = new WindowInteropHelper(win).Handle;
                 Native.SetWindowLong(h, -20, Native.GetWindowLong(h, -20) | 0x80);   // TOOLWINDOW
             };
-            win.Deactivated += delegate { Hide(); };
+            // Klõps noolel: akna sulgeb nupp ise (muidu avaneks see kohe uuesti)
+            win.Deactivated += delegate { if (!anchor.IsMouseOver) Hide(); };
             win.PreviewKeyDown += delegate(object s, KeyEventArgs e)
             {
                 if (e.Key == Key.Escape) { Hide(); e.Handled = true; }
@@ -122,23 +112,6 @@ namespace LiteBar
         {
             Hide();
             try { Process.Start(new ProcessStartInfo("ms-settings:startupapps") { UseShellExecute = true }); } catch { }
-        }
-
-        /// <summary>Paneb akna noole kohale (või alla, kui riba on üleval).</summary>
-        static void Place()
-        {
-            PresentationSource src = PresentationSource.FromVisual(anchor);
-            if (src == null || src.CompositionTarget == null) return;
-            Matrix m = src.CompositionTarget.TransformFromDevice;
-            Point top = m.Transform(anchor.PointToScreen(new Point(0, 0)));
-            win.UpdateLayout();
-            Rect wa = SystemParameters.WorkArea;
-            double w = win.ActualWidth, h = win.ActualHeight;
-            double left = top.X + anchor.ActualWidth / 2 - w / 2;
-            left = Math.Max(4, Math.Min(left, SystemParameters.PrimaryScreenWidth - w - 4));
-            bool barTop = ConfigStore.Current.Ui.ToolbarPosition == "Top";
-            win.Left = left;
-            win.Top = barTop ? top.Y + anchor.ActualHeight + 8 : top.Y - h - 8;
         }
 
         static List<TrayIcon> VisibleIcons()

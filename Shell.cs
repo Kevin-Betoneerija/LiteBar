@@ -44,7 +44,7 @@ namespace LiteBar
             // Peidab Windowsi enda riba pidevalt ja peidab dokki/riba täisekraanirakenduste ajaks
             hideTimer = new DispatcherTimer();
             hideTimer.Interval = TimeSpan.FromMilliseconds(200);
-            hideTimer.Tick += delegate { ShellHelper.EnsureHidden(); RememberActiveApp(); UpdateFullscreen(); TrayPopup.CheckFocus(); };
+            hideTimer.Tick += delegate { ShellHelper.EnsureHidden(); RememberActiveApp(); UpdateFullscreen(); TrayPopup.CheckFocus(); ControlCenter.CheckFocus(); };
             hideTimer.Start();
 
             debounce = new DispatcherTimer();
@@ -69,7 +69,7 @@ namespace LiteBar
         {
             get
             {
-                return suppressed || settings != null || (Launcher != null && Launcher.Win.IsVisible) || TrayPopup.IsOpen
+                return suppressed || settings != null || (Launcher != null && Launcher.Win.IsVisible) || TrayPopup.IsOpen || ControlCenter.IsOpen
                     || IsFullscreenForeground();
             }
         }
@@ -282,6 +282,7 @@ namespace LiteBar
                 {
                     LogHide();
                     TrayPopup.Hide();
+                    ControlCenter.Hide();
                     if (ui.ToolbarEnabled) Native.ShowWindow(Toolbar.Hwnd, 0);   // SW_HIDE
                     if (ui.DockEnabled) Native.ShowWindow(Dock.Hwnd, 0);
                 }
