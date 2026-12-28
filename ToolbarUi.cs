@@ -13,7 +13,7 @@ namespace LiteBar
         public AppBarHelper AppBar = new AppBarHelper();
 
         Border pill;
-        Button trayButton, clockButton, keyboardButton, btButton, netButton, volumeButton, powerButton, bellButton, menuButton;
+        Button trayButton, clockButton, keyboardButton, netButton, volumeButton, powerButton, bellButton, menuButton;
         TextBlock clockText, kbText, batteryText;
         System.Windows.Shapes.Path netIcon, volumeIcon;
 
@@ -28,7 +28,6 @@ namespace LiteBar
             trayButton = Find<Button>("TrayButton");
             clockButton = Find<Button>("ClockButton");
             keyboardButton = Find<Button>("KeyboardButton");
-            btButton = Find<Button>("BtButton");
             netButton = Find<Button>("NetButton");
             volumeButton = Find<Button>("VolumeButton");
             powerButton = Find<Button>("PowerButton");
@@ -43,19 +42,19 @@ namespace LiteBar
             trayButton.Click += delegate { TrayPopup.Toggle(trayButton); };
             clockButton.Click += delegate { ShellHelper.WinCombo(0x4E); };       // Win+N
             keyboardButton.Click += delegate { ShellHelper.WinCombo(0x20); };    // Win+Tühik
-            btButton.Click += delegate { ControlCenter.Toggle(pill); };
             netButton.Click += delegate { ControlCenter.Toggle(pill); };
             volumeButton.Click += delegate { ControlCenter.Toggle(pill); };
             menuButton.Click += delegate { ControlCenter.Toggle(pill); };
             ControlCenter.OverOpener = delegate
             {
-                return btButton.IsMouseOver || netButton.IsMouseOver || volumeButton.IsMouseOver || menuButton.IsMouseOver;
+                return netButton.IsMouseOver || volumeButton.IsMouseOver || menuButton.IsMouseOver;
             };
             powerButton.Click += delegate
             {
                 try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:powersleep") { UseShellExecute = true }); } catch { }
             };
-            bellButton.Click += delegate { ShellHelper.WinCombo(0x4E); };        // Win+N
+            bellButton.Click += delegate { Notifications.Toggle(pill); };
+            Notifications.OverOpener = delegate { return bellButton.IsMouseOver; };
 
             volumeButton.PreviewMouseWheel += delegate(object s, MouseWheelEventArgs e)
             {
@@ -120,7 +119,7 @@ namespace LiteBar
             trayButton.Visibility = Vis(ui.ShowTray);
             clockButton.Visibility = Vis(ui.ShowClock);
             keyboardButton.Visibility = Vis(ui.ShowKeyboard);
-            btButton.Visibility = netButton.Visibility = volumeButton.Visibility = powerButton.Visibility
+            netButton.Visibility = volumeButton.Visibility = powerButton.Visibility
                 = bellButton.Visibility = Vis(ui.ShowStatus);
             menuButton.Visibility = Vis(ui.ShowMenuButton);
         }

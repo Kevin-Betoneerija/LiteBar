@@ -11,12 +11,14 @@
 /r:Microsoft.CSharp.dll
 /r:System.Core.dll
 /r:System.IO.Compression.dll
+/r:System.Xml.dll
 /resource:Resources.xaml,Resources.xaml
 /resource:Dock.xaml,Dock.xaml
 /resource:Toolbar.xaml,Toolbar.xaml
 /resource:Launcher.xaml,Launcher.xaml
 /resource:Settings.xaml,Settings.xaml
 /resource:ControlCenter.xaml,ControlCenter.xaml
+/resource:Notifications.xaml,Notifications.xaml
 /resource:VERSION.txt,VERSION.txt
 AppBarHelper.cs
 AppIndex.cs
@@ -28,6 +30,7 @@ DockUi.cs
 IconCache.cs
 LauncherUi.cs
 Native.cs
+Notifications.cs
 Program.cs
 SettingsUi.cs
 Shell.cs

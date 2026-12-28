@@ -57,7 +57,7 @@ namespace LiteBar
         [Setting("Tööriistariba", "Näita kella")] public bool ShowClock { get; set; }
         [Setting("Tööriistariba", "Kellaaja formaat")] public string ClockFormat { get; set; }
         [Setting("Tööriistariba", "Näita klaviatuuri keelt")] public bool ShowKeyboard { get; set; }
-        [Setting("Tööriistariba", "Näita Bluetoothi, võrgu, heli, toite ja teavituste ikoone")] public bool ShowStatus { get; set; }
+        [Setting("Tööriistariba", "Näita võrgu, heli, toite ja teavituste ikoone")] public bool ShowStatus { get; set; }
         [Setting("Tööriistariba", "Näita kiirseadete nuppu")] public bool ShowMenuButton { get; set; }
 
         // ---------------- Menüü ----------------
@@ -107,6 +107,7 @@ namespace LiteBar
         public UiSettings Ui { get; set; }
         public List<string> Pinned { get; set; }      // dokki kinnitatud
         public List<string> HomePins { get; set; }    // menüü Home vahelehele kinnitatud
+        public long NotificationsCleared { get; set; }   // LiteBaris tühjendatud kuni selle ajani
         public Config() { Ui = new UiSettings(); Pinned = new List<string>(); HomePins = new List<string>(); }
     }
 
