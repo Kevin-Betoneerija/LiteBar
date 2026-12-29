@@ -14,8 +14,30 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel x:Name="Row" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Stretch">
-            <Button x:Name="ClockButton" Style="{StaticResource BarButton}" Padding="8,0" Margin="1,2" ToolTip="Kalender">
-                <TextBlock x:Name="ClockText" Foreground="{DynamicResource Fg}" FontSize="{DynamicResource ToolbarFont}" VerticalAlignment="Center"/>
+            <Button x:Name="PowerButton" Style="{StaticResource BarButton}" Padding="8,0" Margin="1,2" ToolTip="Toide ja uni">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Viewbox Width="{DynamicResource ToolbarIcon}" Height="{DynamicResource ToolbarIcon}">
+                    <Canvas Width="18" Height="18">
+                        <Path Data="{StaticResource IcoPlug}" Fill="{DynamicResource Fg}" Canvas.Left="-1" Canvas.Top="-1"/>
+                    </Canvas>
+                </Viewbox>
+                <TextBlock x:Name="BatteryText" Foreground="{DynamicResource Fg}" FontSize="{DynamicResource ToolbarFont}"
+                           VerticalAlignment="Center" Margin="6,0,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="BellButton" Style="{StaticResource BarButton}" Padding="8,0" Margin="1,2" ToolTip="Teavitused">
+                <Viewbox Width="{DynamicResource ToolbarIcon}" Height="{DynamicResource ToolbarIcon}">
+                    <Canvas Width="18" Height="18">
+                        <Path Data="{StaticResource IcoBell}" Fill="{DynamicResource Fg}" Canvas.Left="-1" Canvas.Top="-1"/>
+                    </Canvas>
+                </Viewbox>
+            </Button>
+            <Button x:Name="MenuButton" Style="{StaticResource BarButton}" Padding="8,0" Margin="1,2" ToolTip="Kiirseaded">
+                <Viewbox Width="{DynamicResource ToolbarIcon}" Height="{DynamicResource ToolbarIcon}">
+                    <Canvas Width="18" Height="18">
+                        <Path Data="{StaticResource IcoOptions}" Fill="{DynamicResource Fg}" Canvas.Left="-1" Canvas.Top="-1"/>
+                    </Canvas>
+                </Viewbox>
             </Button>
             <Button x:Name="TrayButton" Style="{StaticResource BarButton}" Padding="7,0" Margin="1,2" ToolTip="Taustaäpid">
                 <Viewbox Width="{DynamicResource ToolbarIcon}" Height="{DynamicResource ToolbarIcon}">
@@ -41,30 +63,8 @@
                 </Viewbox>
                 </StackPanel>
             </Button>
-            <Button x:Name="PowerButton" Style="{StaticResource BarButton}" Padding="8,0" Margin="1,2" ToolTip="Toide ja uni">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Viewbox Width="{DynamicResource ToolbarIcon}" Height="{DynamicResource ToolbarIcon}">
-                    <Canvas Width="18" Height="18">
-                        <Path Data="{StaticResource IcoPlug}" Fill="{DynamicResource Fg}" Canvas.Left="-1" Canvas.Top="-1"/>
-                    </Canvas>
-                </Viewbox>
-                <TextBlock x:Name="BatteryText" Foreground="{DynamicResource Fg}" FontSize="{DynamicResource ToolbarFont}"
-                           VerticalAlignment="Center" Margin="6,0,0,0" Visibility="Collapsed"/>
-                </StackPanel>
-            </Button>
-            <Button x:Name="BellButton" Style="{StaticResource BarButton}" Padding="8,0" Margin="1,2" ToolTip="Teavitused">
-                <Viewbox Width="{DynamicResource ToolbarIcon}" Height="{DynamicResource ToolbarIcon}">
-                    <Canvas Width="18" Height="18">
-                        <Path Data="{StaticResource IcoBell}" Fill="{DynamicResource Fg}" Canvas.Left="-1" Canvas.Top="-1"/>
-                    </Canvas>
-                </Viewbox>
-            </Button>
-            <Button x:Name="MenuButton" Style="{StaticResource BarButton}" Padding="8,0" Margin="1,2" ToolTip="Kiirseaded">
-                <Viewbox Width="{DynamicResource ToolbarIcon}" Height="{DynamicResource ToolbarIcon}">
-                    <Canvas Width="18" Height="18">
-                        <Path Data="{StaticResource IcoOptions}" Fill="{DynamicResource Fg}" Canvas.Left="-1" Canvas.Top="-1"/>
-                    </Canvas>
-                </Viewbox>
+            <Button x:Name="ClockButton" Style="{StaticResource BarButton}" Padding="8,0" Margin="1,2" ToolTip="Kalender">
+                <TextBlock x:Name="ClockText" Foreground="{DynamicResource Fg}" FontSize="{DynamicResource ToolbarFont}" VerticalAlignment="Center"/>
             </Button>
         </StackPanel>
         </Grid>

@@ -8,7 +8,7 @@ Uuendused: LiteBar kontrollib seda hoidlat iga 5 minuti tagant, ehitab uue versi
 Uuenduse jaoks tuleb tõsta VERSION.txt (kujul AAAA-KK-PP-a) ja lisada uued .cs failid faili build.rsp.
 Automaatse uuendamise saab seadetes välja lülitada.
 
-Kella kõrval olev nool avab taustaäppide ikoonid (saab seadetes välja lülitada).
+Riba nool avab taustaäppide ikoonid (saab seadetes välja lülitada).
 Menüü avaleht jagab rakendused automaatselt kategooriaplokkidesse (suured ikoonid on enim avatud; väikestele ikoonidele või ploki nimele vajutades avaneb kogu kategooria). Menüü avaneb klaviatuuri Windowsi klahviga (Win+E, Win+D jt töötavad edasi); selle saab seadetes välja lülitada.
 Riba võrgu ja heli ühine nupp (hiireratas muudab helitugevust) ning liugurite nupp avavad kiirseadete akna (Bluetooth, Wi-Fi, leviala, HDR, tume režiim, öövalgus, heledus, heli, mikrofon, seaded, toide).
 Kellukese ikoon näitab teavitusi ilma kalendrita (loeb Windowsi teavituste andmebaasi ainult sinu arvutis). Kalender avaneb kella pealt.
