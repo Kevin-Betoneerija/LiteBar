@@ -57,7 +57,7 @@ namespace LiteBar
         [Setting("Tööriistariba", "Näita kella")] public bool ShowClock { get; set; }
         [Setting("Tööriistariba", "Kellaaja formaat")] public string ClockFormat { get; set; }
         [Setting("Tööriistariba", "Näita klaviatuuri keelt")] public bool ShowKeyboard { get; set; }
-        [Setting("Tööriistariba", "Näita võrgu, heli, toite ja teavituste ikoone")] public bool ShowStatus { get; set; }
+        [Setting("Tööriistariba", "Näita võrgu, heli ja teavituste ikoone")] public bool ShowStatus { get; set; }
         [Setting("Tööriistariba", "Näita kiirseadete nuppu")] public bool ShowMenuButton { get; set; }
 
         // ---------------- Menüü ----------------

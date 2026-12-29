@@ -13,8 +13,8 @@ namespace LiteBar
         public AppBarHelper AppBar = new AppBarHelper();
 
         Border pill;
-        Button trayButton, clockButton, keyboardButton, netSoundButton, powerButton, bellButton, menuButton;
-        TextBlock clockText, kbText, batteryText;
+        Button trayButton, clockButton, keyboardButton, netSoundButton, bellButton, menuButton;
+        TextBlock clockText, kbText;
         System.Windows.Shapes.Path netIcon, volumeIcon;
 
         public IntPtr Hwnd { get { return new WindowInteropHelper(Win).Handle; } }
@@ -29,12 +29,10 @@ namespace LiteBar
             clockButton = Find<Button>("ClockButton");
             keyboardButton = Find<Button>("KeyboardButton");
             netSoundButton = Find<Button>("NetSoundButton");
-            powerButton = Find<Button>("PowerButton");
             bellButton = Find<Button>("BellButton");
             menuButton = Find<Button>("MenuButton");
             clockText = Find<TextBlock>("ClockText");
             kbText = Find<TextBlock>("KbText");
-            batteryText = Find<TextBlock>("BatteryText");
             netIcon = Find<System.Windows.Shapes.Path>("NetIcon");
             volumeIcon = Find<System.Windows.Shapes.Path>("VolumeIcon");
 
@@ -46,10 +44,6 @@ namespace LiteBar
             ControlCenter.OverOpener = delegate
             {
                 return netSoundButton.IsMouseOver || menuButton.IsMouseOver;
-            };
-            powerButton.Click += delegate
-            {
-                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:powersleep") { UseShellExecute = true }); } catch { }
             };
             bellButton.Click += delegate { Notifications.Toggle(pill); };
             Notifications.OverOpener = delegate { return bellButton.IsMouseOver; };
@@ -117,8 +111,7 @@ namespace LiteBar
             trayButton.Visibility = Vis(ui.ShowTray);
             clockButton.Visibility = Vis(ui.ShowClock);
             keyboardButton.Visibility = Vis(ui.ShowKeyboard);
-            netSoundButton.Visibility = powerButton.Visibility
-                = bellButton.Visibility = Vis(ui.ShowStatus);
+            netSoundButton.Visibility = bellButton.Visibility = Vis(ui.ShowStatus);
             menuButton.Visibility = Vis(ui.ShowMenuButton);
         }
 
@@ -145,11 +138,6 @@ namespace LiteBar
                 string network = kind == 0 ? "Võrguühendust pole" : "Ühendatud: " + adapter;
                 string sound = !ok ? "Heliseadet pole" : muted ? "Heli vaigistatud" : "Heli " + Math.Round(level * 100) + "%";
                 netSoundButton.ToolTip = network + "\n" + sound + " (hiireratas muudab)";
-                Native.SYSTEM_POWER_STATUS ps;
-                if (Native.GetSystemPowerStatus(out ps) && ps.BatteryFlag != 128 && ps.BatteryLifePercent <= 100)
-                    batteryText.Text = ps.BatteryLifePercent + "%" + (ps.ACLineStatus == 1 ? " \u26A1" : "");
-                else batteryText.Text = "";
-                batteryText.Visibility = Vis(batteryText.Text.Length > 0);
             }
         }
 
