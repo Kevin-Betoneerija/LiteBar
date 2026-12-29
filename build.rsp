@@ -41,4 +41,5 @@ ToolbarUi.cs
 TrayHost.cs
 TrayPopup.cs
 Updater.cs
+WinKey.cs
 WindowTracker.cs

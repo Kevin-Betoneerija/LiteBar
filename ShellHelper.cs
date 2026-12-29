@@ -144,23 +144,23 @@ namespace LiteBar
 
         public static void OpenStartMenu()
         {
-            Native.keybd_event(0x5B, 0, 0, UIntPtr.Zero);
-            Native.keybd_event(0x5B, 0, 2, UIntPtr.Zero);
+            Native.keybd_event(0x5B, 0, 0, WinKey.Own);
+            Native.keybd_event(0x5B, 0, 2, WinKey.Own);
         }
 
         /// <summary>Win+klahv: A = kiirseaded, N = teavitused, S = otsing, D = töölaud, 0x09 = Tab, 0x20 = Tühik.</summary>
         public static void WinCombo(byte key)
         {
-            Native.keybd_event(0x5B, 0, 0, UIntPtr.Zero);
-            Native.keybd_event(key, 0, 0, UIntPtr.Zero);
-            Native.keybd_event(key, 0, 2, UIntPtr.Zero);
-            Native.keybd_event(0x5B, 0, 2, UIntPtr.Zero);
+            Native.keybd_event(0x5B, 0, 0, WinKey.Own);
+            Native.keybd_event(key, 0, 0, WinKey.Own);
+            Native.keybd_event(key, 0, 2, WinKey.Own);
+            Native.keybd_event(0x5B, 0, 2, WinKey.Own);
         }
 
         public static void MediaKey(byte vk)
         {
-            Native.keybd_event(vk, 0, 0, UIntPtr.Zero);
-            Native.keybd_event(vk, 0, 2, UIntPtr.Zero);
+            Native.keybd_event(vk, 0, 0, WinKey.Own);
+            Native.keybd_event(vk, 0, 2, WinKey.Own);
         }
 
         static Dictionary<string, string> lnkCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

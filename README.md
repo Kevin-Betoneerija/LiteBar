@@ -9,6 +9,6 @@ Uuenduse jaoks tuleb tõsta VERSION.txt (kujul AAAA-KK-PP-a) ja lisada uued .cs 
 Automaatse uuendamise saab seadetes välja lülitada.
 
 Kella kõrval olev nool avab taustaäppide ikoonid (saab seadetes välja lülitada).
-Menüü avaleht jagab rakendused automaatselt kategooriatesse.
+Menüü avaleht jagab rakendused automaatselt kategooriatesse. Menüü avaneb klaviatuuri Windowsi klahviga (Win+E, Win+D jt töötavad edasi); selle saab seadetes välja lülitada.
 Riba võrgu ja heli ühine nupp (hiireratas muudab helitugevust) ning liugurite nupp avavad kiirseadete akna (Bluetooth, Wi-Fi, leviala, HDR, tume režiim, öövalgus, heledus, heli, mikrofon, seaded, toide).
 Kellukese ikoon näitab teavitusi ilma kalendrita (loeb Windowsi teavituste andmebaasi ainult sinu arvutis). Kalender avaneb kella pealt.

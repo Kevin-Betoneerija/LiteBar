@@ -69,6 +69,7 @@ namespace LiteBar
         public string LauncherPlacement { get; set; }
         [Setting("Menüü", "Kiirklahv", Options = new string[] { "Alt+Space", "Ctrl+Alt+Space", "Ctrl+Space", "None" }, Labels = new string[] { "Alt + Tühik", "Ctrl + Alt + Tühik", "Ctrl + Tühik", "Puudub" })]
         public string LauncherHotkey { get; set; }
+        [Setting("Menüü", "Windowsi klahv avab selle menüü")] public bool WinKeyOpensMenu { get; set; }
         [Setting("Menüü", "Näita meedianuppe")] public bool ShowMedia { get; set; }
         [Setting("Menüü", "Nimi menüü päises")] public string DisplayName { get; set; }
 
@@ -94,7 +95,7 @@ namespace LiteBar
             ShowMenuButton = true; ShowTray = true;
 
             LauncherWidth = 820; LauncherHeight = 600; LauncherRadius = 22; LauncherIconSize = 32;
-            LauncherPlacement = "Bottom"; LauncherHotkey = "Alt+Space"; ShowMedia = true; DisplayName = Environment.UserName;
+            LauncherPlacement = "Bottom"; LauncherHotkey = "Alt+Space"; WinKeyOpensMenu = true; ShowMedia = true; DisplayName = Environment.UserName;
 
 
             DockColor = "#D9161B26"; ToolbarColor = "#D9161B26"; LauncherColor = "#F2121722";

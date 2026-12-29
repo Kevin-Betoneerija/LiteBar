@@ -30,6 +30,7 @@ namespace LiteBar
             Toolbar.Win.Show();
             Dock.Win.Show();
             Launcher.Prepare();
+            WinKey.Tapped = ToggleLauncherByKey;
 
             TrayHost.Changed = TrayPopup.Refresh;
             TrayHost.Anchor = Toolbar.TrayButtonRect;
@@ -92,6 +93,7 @@ namespace LiteBar
             ApplyPositions();
             TrayHost.SetEnabled(ConfigStore.Current.Ui.ToolbarEnabled && ConfigStore.Current.Ui.ShowTray);
             Launcher.RegisterHotkey();
+            WinKey.SetEnabled(ConfigStore.Current.Ui.WinKeyOpensMenu);
             Dock.Tick();
             Toolbar.Tick();
         }
@@ -353,6 +355,15 @@ namespace LiteBar
             if (Launcher.Win.IsVisible) { Launcher.HideMenu(); return; }
             // Kui menüü sulgus just klõpsu tõttu (kaotas fookuse), ära ava seda kohe uuesti
             if ((DateTime.UtcNow - Launcher.HiddenAt).TotalMilliseconds < 250) return;
+            Launcher.ShowMenu();
+        }
+
+        /// <summary>Windowsi klahv: avab või sulgeb menüü ja annab sellele klaviatuuri.</summary>
+        static void ToggleLauncherByKey()
+        {
+            if (Launcher == null) return;
+            if (Launcher.Win.IsVisible) { Launcher.HideMenu(); return; }
+            WinKey.Mask();   // viimane sisend tuli LiteBarilt, nii lubab Windows akna ette tuua
             Launcher.ShowMenu();
         }
 
