@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -59,10 +60,12 @@ namespace LiteBar
         StackPanel homePanel;
         string homeKey;
         List<LaunchEntry> homeApps;
+        string openCategory;                  // avalehel lahti tehtud kategooria (null = plokid)
         List<LaunchEntry> settingsList = new List<LaunchEntry>();
         List<LaunchEntry> actionList = new List<LaunchEntry>();
         IntPtr hwnd;
         const int HotkeyId = 0x4C42;
+        const double BlockSize = 148, CellWidth = 176;   // kategooriaploki külg ja veeru laius
         bool hotkeyOn;
 
         TextBox searchBox;
@@ -174,6 +177,7 @@ namespace LiteBar
             searchBox.Text = "";
             tab = TabKind.Home;
             tabHome.IsChecked = true;
+            openCategory = null;
             homeView.ScrollToTop();
             Win.Show();
             Win.Activate();
@@ -284,29 +288,217 @@ namespace LiteBar
             return l;
         }
 
-        /// <returns>Mitu rakendust avalehel on.</returns>
+        /// <returns>Mitu plokki avalehel on.</returns>
         int BuildHome()
         {
-            string key = string.Join("|", ConfigStore.Current.HomePins.ToArray()) + "|" + ConfigStore.Current.Ui.LauncherIconSize;
+            int columns = Math.Max(2, Math.Min(4, (int)((Win.Width - 60) / CellWidth)));
+            string key = string.Join("|", ConfigStore.Current.HomePins.ToArray()) + "|" + string.Join("|", ConfigStore.Current.Pinned.ToArray())
+                + "|" + ConfigStore.Current.Ui.LauncherIconSize + "|" + columns + "|" + openCategory;
             if (key == homeKey && apps == homeApps) return homePanel.Children.Count;
             homeKey = key;
             homeApps = apps;
             homePanel.Children.Clear();
 
             List<LaunchEntry> pins = PinnedEntries();
+            if (openCategory != null)
+            {
+                List<LaunchEntry> open = Group(openCategory, pins);
+                if (open.Count > 0)
+                {
+                    AddCategoryPage(openCategory, open);
+                    return homePanel.Children.Count;
+                }
+                openCategory = null;
+            }
+
             AddGroup("Kinnitatud", pins);
             if (apps == null) return homePanel.Children.Count;
+
+            UniformGrid grid = new UniformGrid();
+            grid.Columns = columns;
+            grid.Width = columns * CellWidth;
+            grid.HorizontalAlignment = HorizontalAlignment.Center;
             foreach (string category in AppIndex.Categories)
             {
-                List<LaunchEntry> group = new List<LaunchEntry>();
-                foreach (LaunchEntry a in apps)
-                    if (a.Category == category && !pins.Contains(a)) group.Add(a);
-                // Mängude seas käivitajad (Steam jt) ette
-                if (category == AppIndex.Games)
-                    group = group.OrderByDescending(delegate(LaunchEntry a) { return a.Path != null && a.Path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase); }).ToList();
-                AddGroup(category, group);
+                List<LaunchEntry> group = Group(category, pins);
+                if (group.Count > 0) grid.Children.Add(CategoryBlock(category, MostUsedFirst(group)));
             }
+            if (grid.Children.Count > 0) homePanel.Children.Add(grid);
             return homePanel.Children.Count;
+        }
+
+        List<LaunchEntry> Group(string category, List<LaunchEntry> pins)
+        {
+            List<LaunchEntry> group = new List<LaunchEntry>();
+            if (apps == null) return group;
+            foreach (LaunchEntry a in apps)
+                if (a.Category == category && !pins.Contains(a)) group.Add(a);
+            // Mängude seas käivitajad (Steam jt) ette
+            if (category == AppIndex.Games)
+                group = group.OrderByDescending(delegate(LaunchEntry a) { return a.Path != null && a.Path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase); }).ToList();
+            return group;
+        }
+
+        /// <summary>Plokis on suurelt ees need, mida menüüst kõige rohkem avatakse, siis dokki kinnitatud.</summary>
+        static List<LaunchEntry> MostUsedFirst(List<LaunchEntry> group)
+        {
+            return group.OrderByDescending(delegate(LaunchEntry a)
+                {
+                    int n;
+                    return a.PinId != null && ConfigStore.Current.Launches.TryGetValue(a.PinId, out n) ? n : 0;
+                })
+                .ThenByDescending(delegate(LaunchEntry a)
+                {
+                    return a.Path != null && ConfigStore.Current.Pinned.Contains(a.Path, StringComparer.OrdinalIgnoreCase);
+                }).ToList();
+        }
+
+        void OpenCategory(string category)
+        {
+            openCategory = category;
+            homeView.ScrollToTop();
+            Refresh();
+        }
+
+        /// <summary>Ruudukujuline plokk nagu Windowsi Start-menüüs: 3 suurt ikooni ja neljandas kohas ülejäänud väikselt.</summary>
+        FrameworkElement CategoryBlock(string category, List<LaunchEntry> group)
+        {
+            double big = Math.Max(24, Math.Min(44, ConfigStore.Current.Ui.LauncherIconSize));
+
+            UniformGrid cells = new UniformGrid();
+            cells.Rows = 2;
+            cells.Columns = 2;
+            int large = group.Count > 4 ? 3 : group.Count;
+            for (int i = 0; i < large; i++)
+            {
+                LaunchEntry en = group[i];
+                Button b = CellButton(Picture(en, big), en.Name);
+                b.Click += delegate { RunEntry(en); };
+                b.PreviewMouseRightButtonUp += delegate(object s, MouseButtonEventArgs e)
+                {
+                    ShowEntryMenu(en, b);
+                    e.Handled = true;
+                };
+                cells.Children.Add(b);
+            }
+            if (group.Count > 4)
+            {
+                UniformGrid mini = new UniformGrid();
+                mini.Rows = 2;
+                mini.Columns = 2;
+                mini.Width = mini.Height = big + 4;
+                for (int i = 3; i < group.Count && i < 7; i++)
+                {
+                    FrameworkElement small = Picture(group[i], big / 2);
+                    mini.Children.Add(small);
+                }
+                Button more = CellButton(mini, category + ": kõik " + group.Count);
+                more.Click += delegate { OpenCategory(category); };
+                cells.Children.Add(more);
+            }
+
+            Brush normal = new SolidColorBrush(Color.FromArgb(0x12, 255, 255, 255));
+            Brush hover = new SolidColorBrush(Color.FromArgb(0x1E, 255, 255, 255));
+            Border box = new Border();
+            box.Width = box.Height = BlockSize;
+            box.CornerRadius = new CornerRadius(10);
+            box.BorderThickness = new Thickness(1);
+            box.SetResourceReference(Border.BorderBrushProperty, "Line");
+            box.Background = normal;
+            box.Padding = new Thickness(9);
+            box.Cursor = Cursors.Hand;
+            box.Child = cells;
+            box.MouseEnter += delegate { box.Background = hover; };
+            box.MouseLeave += delegate { box.Background = normal; };
+            box.MouseLeftButtonUp += delegate { OpenCategory(category); };
+
+            TextBlock label = new TextBlock();
+            label.Text = category;
+            label.FontSize = 12;
+            label.TextAlignment = TextAlignment.Center;
+            label.HorizontalAlignment = HorizontalAlignment.Center;
+            label.MaxWidth = BlockSize;
+            label.TextTrimming = TextTrimming.CharacterEllipsis;
+            label.Margin = new Thickness(0, 8, 0, 0);
+            label.Cursor = Cursors.Hand;
+            label.Background = Brushes.Transparent;
+            label.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+            label.MouseLeftButtonUp += delegate { OpenCategory(category); };
+
+            StackPanel block = new StackPanel();
+            block.Width = BlockSize;
+            block.Margin = new Thickness(0, 6, 0, 8);
+            block.Children.Add(box);
+            block.Children.Add(label);
+            return block;
+        }
+
+        static Button CellButton(FrameworkElement content, string tip)
+        {
+            Button b = new Button();
+            b.Style = (Style)Application.Current.Resources["BarButton"];
+            b.Padding = new Thickness(0);
+            b.Margin = new Thickness(2);
+            b.Content = content;
+            b.ToolTip = tip;
+            b.Focusable = false;
+            return b;
+        }
+
+        static FrameworkElement Picture(LaunchEntry en, double size)
+        {
+            Grid picture = new Grid();
+            picture.Width = size;
+            picture.Height = size;
+            if (en.Icon != null)
+            {
+                Image img = new Image();
+                img.Source = en.Icon;
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                picture.Children.Add(img);
+            }
+            else
+            {
+                TextBlock glyph = new TextBlock();
+                glyph.Style = (Style)Application.Current.Resources["GlyphText"];
+                glyph.FontSize = size * 0.7;
+                glyph.Text = en.Glyph.Length > 0 ? en.Glyph : "\uE71D";
+                picture.Children.Add(glyph);
+            }
+            return picture;
+        }
+
+        /// <summary>Lahti tehtud kategooria: tagasinupp ja kõik selle rakendused.</summary>
+        void AddCategoryPage(string category, List<LaunchEntry> group)
+        {
+            StackPanel head = new StackPanel();
+            head.Orientation = Orientation.Horizontal;
+            head.Margin = new Thickness(2, 4, 0, 4);
+
+            System.Windows.Shapes.Path arrow = new System.Windows.Shapes.Path();
+            arrow.Data = Geometry.Parse("M 7,1 L 2,6 L 7,11");
+            arrow.Width = 9;
+            arrow.Height = 12;
+            arrow.StrokeThickness = 1.6;
+            arrow.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Fg");
+            Button back = CellButton(arrow, "Tagasi (Esc)");
+            back.Padding = new Thickness(8, 6, 8, 6);
+            back.Click += delegate { OpenCategory(null); };
+            head.Children.Add(back);
+
+            TextBlock title = new TextBlock();
+            title.Text = category;
+            title.FontSize = 14;
+            title.FontWeight = FontWeights.SemiBold;
+            title.VerticalAlignment = VerticalAlignment.Center;
+            title.Margin = new Thickness(6, 0, 0, 0);
+            title.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+            head.Children.Add(title);
+            homePanel.Children.Add(head);
+
+            WrapPanel wrap = new WrapPanel();
+            foreach (LaunchEntry en in group) wrap.Children.Add(Tile(en));
+            homePanel.Children.Add(wrap);
         }
 
         void AddGroup(string title, List<LaunchEntry> entries)
@@ -330,24 +522,7 @@ namespace LiteBar
         {
             double size = Math.Max(24, ConfigStore.Current.Ui.LauncherIconSize);
 
-            Grid picture = new Grid();
-            picture.Width = size;
-            picture.Height = size;
-            if (en.Icon != null)
-            {
-                Image img = new Image();
-                img.Source = en.Icon;
-                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-                picture.Children.Add(img);
-            }
-            else
-            {
-                TextBlock glyph = new TextBlock();
-                glyph.Style = (Style)Application.Current.Resources["GlyphText"];
-                glyph.FontSize = size * 0.7;
-                glyph.Text = en.Glyph.Length > 0 ? en.Glyph : "\uE71D";
-                picture.Children.Add(glyph);
-            }
+            FrameworkElement picture = Picture(en, size);
 
             TextBlock name = new TextBlock();
             name.Text = en.Name;
@@ -482,6 +657,7 @@ namespace LiteBar
         void SetTab(RadioButton rb)
         {
             if (!ready || rb.IsChecked != true) return;
+            openCategory = null;
             string t = rb.Tag as string;
             if (t == "Home") tab = TabKind.Home;
             else if (t == "Apps") tab = TabKind.Apps;
@@ -495,12 +671,17 @@ namespace LiteBar
             Win.Deactivated += delegate { if (Win.IsVisible) HideMenu(); };
             Win.PreviewKeyDown += delegate(object s, KeyEventArgs e)
             {
-                if (e.Key == Key.Escape) { HideMenu(); e.Handled = true; }
+                if (e.Key != Key.Escape) return;
+                // Lahti tehtud kategooriast viib Esc enne tagasi plokkide juurde
+                if (openCategory != null && tab == TabKind.Home && searchBox.Text.Length == 0) OpenCategory(null);
+                else HideMenu();
+                e.Handled = true;
             };
 
             searchBox.TextChanged += delegate { Refresh(); };
             searchBox.PreviewKeyDown += OnSearchKey;
 
+            tabHome.Click += delegate { if (openCategory != null) OpenCategory(null); };
             tabHome.Checked += delegate { SetTab(tabHome); };
             tabApps.Checked += delegate { SetTab(tabApps); };
             tabSettings.Checked += delegate { SetTab(tabSettings); };
@@ -585,6 +766,14 @@ namespace LiteBar
         void RunEntry(LaunchEntry en)
         {
             HideMenu();
+            if (en.PinId != null)
+            {
+                int n;
+                ConfigStore.Current.Launches.TryGetValue(en.PinId, out n);
+                ConfigStore.Current.Launches[en.PinId] = n + 1;
+                ConfigStore.Save();
+                homeKey = null;
+            }
             try { if (en.Run != null) en.Run(); } catch { }
         }
 

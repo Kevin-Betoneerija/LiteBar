@@ -108,8 +108,9 @@ namespace LiteBar
         public UiSettings Ui { get; set; }
         public List<string> Pinned { get; set; }      // dokki kinnitatud
         public List<string> HomePins { get; set; }    // menüü Home vahelehele kinnitatud
+        public Dictionary<string, int> Launches { get; set; }   // mitu korda menüüst avatud
         public long NotificationsCleared { get; set; }   // LiteBaris tühjendatud kuni selle ajani
-        public Config() { Ui = new UiSettings(); Pinned = new List<string>(); HomePins = new List<string>(); }
+        public Config() { Ui = new UiSettings(); Pinned = new List<string>(); HomePins = new List<string>(); Launches = new Dictionary<string, int>(); }
     }
 
     public static class ConfigStore
