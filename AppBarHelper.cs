@@ -32,7 +32,11 @@ namespace LiteBar
             hwnd = h;
             int sw = Native.GetSystemMetrics(0), sh = Native.GetSystemMetrics(1);
             Remove();
-            Native.RECT rc;
+            // Akna koha arvutame alati ise: ekraani serva (Windowsi riba arvestamata, see on peidetud)
+            Native.RECT rc = new Native.RECT();
+            rc.Left = 0; rc.Right = sw;
+            if (top) { rc.Top = offsetPx; rc.Bottom = offsetPx + heightPx; }
+            else { rc.Top = sh - offsetPx - heightPx; rc.Bottom = sh - offsetPx; }
             if (reserve)
             {
                 Native.APPBARDATA d = NewData();
@@ -40,20 +44,10 @@ namespace LiteBar
                 TrayHost.AppBarMessage(ABM_NEW, ref d);
                 registered = true;
                 d.uEdge = top ? ABE_TOP : ABE_BOTTOM;
-                // Paigutame ise ekraani serva (ilma Windowsi enda riba arvestamata, sest see on peidetud)
-                d.rc = new Native.RECT();
-                d.rc.Left = 0; d.rc.Right = sw;
-                if (top) { d.rc.Top = offsetPx; d.rc.Bottom = offsetPx + heightPx; }
-                else { d.rc.Top = sh - offsetPx - heightPx; d.rc.Bottom = sh - offsetPx; }
+                d.rc = rc;
+                // Ainult ruumi reserveerimiseks. Tagastatud ristkülikut aknale EI rakenda: mõne teise (ka juba
+                // suletud) riba tõttu võib Windows selle kokku suruda, vahel kõrguseni 0, ja dokk kaoks ära.
                 TrayHost.AppBarMessage(ABM_SETPOS, ref d);
-                rc = d.rc;
-            }
-            else
-            {
-                rc = new Native.RECT();
-                rc.Left = 0; rc.Right = sw;
-                if (top) { rc.Top = offsetPx; rc.Bottom = offsetPx + heightPx; }
-                else { rc.Top = sh - offsetPx - heightPx; rc.Bottom = sh - offsetPx; }
             }
             // HWND_TOPMOST = -1, SWP_NOACTIVATE = 0x10
             Native.SetWindowPos(h, new IntPtr(-1), rc.Left, rc.Top, rc.Right - rc.Left, rc.Bottom - rc.Top, 0x10);
