@@ -212,7 +212,7 @@ namespace LiteBar
             item.IsActive = active;
             item.Title = wins.Count == 1
                 ? wins[0].Title
-                : Path.GetFileNameWithoutExtension(item.ExePath ?? "") + " (" + wins.Count + " akent)";
+                : Path.GetFileNameWithoutExtension(item.ExePath ?? "") + " (" + wins.Count + Lang.T(" windows)", " akent)", " окн.)");
         }
 
         static void ClearItem(BarItem item)
@@ -281,7 +281,7 @@ namespace LiteBar
                 foreach (IntPtr h in item.Hwnds)
                 {
                     IntPtr hh = h;
-                    string title = "(aken)";
+                    string title = Lang.T("(window)", "(aken)", "(окно)");
                     foreach (WinInfo wi in infos) if (wi.Hwnd == hh) title = wi.Title;
                     if (title.Length > 60) title = title.Substring(0, 60) + "\u2026";
                     cm.Items.Add(Shell.MenuEntry(title, delegate { Raise(hh); }));
@@ -289,15 +289,15 @@ namespace LiteBar
                 cm.Items.Add(new Separator());
             }
             if (!string.IsNullOrEmpty(item.FilePath))
-                cm.Items.Add(Shell.MenuEntry(item.Hwnds.Count > 0 ? "Uus aken" : "Käivita", delegate { Launch(item); }));
+                cm.Items.Add(Shell.MenuEntry(item.Hwnds.Count > 0 ? Lang.T("New window", "Uus aken", "Новое окно") : Lang.T("Start", "Käivita", "Запустить"), delegate { Launch(item); }));
 
-            if (item.Pinned) cm.Items.Add(Shell.MenuEntry("Eemalda dokist", delegate { RemovePinned(item); }));
-            else if (!string.IsNullOrEmpty(item.ExePath)) cm.Items.Add(Shell.MenuEntry("Kinnita dokki", delegate { AddPinned(item.ExePath); }));
+            if (item.Pinned) cm.Items.Add(Shell.MenuEntry(Lang.T("Remove from dock", "Eemalda dokist", "Убрать из дока"), delegate { RemovePinned(item); }));
+            else if (!string.IsNullOrEmpty(item.ExePath)) cm.Items.Add(Shell.MenuEntry(Lang.T("Pin to dock", "Kinnita dokki", "Закрепить в доке"), delegate { AddPinned(item.ExePath); }));
 
             if (item.Hwnds.Count > 0)
             {
                 List<IntPtr> hs = new List<IntPtr>(item.Hwnds);
-                cm.Items.Add(Shell.MenuEntry(hs.Count > 1 ? "Sulge kõik aknad" : "Sulge aken", delegate
+                cm.Items.Add(Shell.MenuEntry(hs.Count > 1 ? Lang.T("Close all windows", "Sulge kõik aknad", "Закрыть все окна") : Lang.T("Close window", "Sulge aken", "Закрыть окно"), delegate
                 {
                     foreach (IntPtr h in hs) Native.PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero);   // WM_CLOSE
                 }));

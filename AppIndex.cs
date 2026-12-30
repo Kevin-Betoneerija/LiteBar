@@ -11,13 +11,27 @@ namespace LiteBar
     /// <summary>Kogub arvuti rakendused (Start-menüü, töölaud, Steam, Microsoft Store) ja jagab need kategooriatesse.</summary>
     internal static class AppIndex
     {
-        public const string Internet = "Internet ja suhtlus";
-        public const string Games = "Mängud";
-        public const string Media = "Muusika, video ja pilt";
-        public const string Code = "Programmeerimine ja AI";
-        public const string Work = "Töö ja kool";
-        public const string Tools = "Tööriistad";
-        public const string Other = "Muud";
+        public const string Internet = "internet";
+        public const string Games = "games";
+        public const string Media = "media";
+        public const string Code = "code";
+        public const string Work = "work";
+        public const string Tools = "tools";
+        public const string Other = "other";
+
+        public static string Title(string category)
+        {
+            switch (category)
+            {
+                case Internet: return Lang.T("Internet & chat", "Internet ja suhtlus", "Интернет и общение");
+                case Games: return Lang.T("Games", "Mängud", "Игры");
+                case Media: return Lang.T("Music, video & photos", "Muusika, video ja pilt", "Музыка, видео и фото");
+                case Code: return Lang.T("Coding & AI", "Programmeerimine ja AI", "Разработка и ИИ");
+                case Work: return Lang.T("Work & school", "Töö ja kool", "Работа и учёба");
+                case Tools: return Lang.T("Tools", "Tööriistad", "Инструменты");
+                default: return Lang.T("Other", "Muud", "Прочее");
+            }
+        }
 
         public static readonly string[] Categories = new string[] { Internet, Games, Media, Code, Work, Tools, Other };
 

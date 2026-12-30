@@ -98,7 +98,7 @@ namespace LiteBar
 
         static List<Toast> Fail(string what)
         {
-            if (!logged) { logged = true; Program.Log(new Exception("Teavituste andmebaas: " + what)); }
+            if (!logged) { logged = true; Program.Log(new Exception(Lang.T("Notification database: ", "Teavituste andmebaas: ", "База уведомлений: ") + what)); }
             return null;
         }
 
@@ -303,7 +303,7 @@ namespace LiteBar
                 foreach (Toast t in list) items.Children.Add(Card(t));
             }
             clearButton.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
-            emptyText.Text = list == null ? "Teavitusi ei saanud lugeda" : "Teavitusi pole";
+            emptyText.Text = list == null ? Lang.T("Could not read notifications", "Teavitusi ei saanud lugeda", "Не удалось прочитать уведомления") : Lang.T("No notifications", "Teavitusi pole", "Нет уведомлений");
             emptyText.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
             windowsButton.Visibility = list == null ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -326,8 +326,8 @@ namespace LiteBar
             {
                 DateTime time = DateTime.FromFileTime(arrived);
                 if (time.Date == DateTime.Today) return time.ToString("HH:mm");
-                if (time.Date == DateTime.Today.AddDays(-1)) return "eile " + time.ToString("HH:mm");
-                return time.ToString("dd.MM HH:mm");
+                if (time.Date == DateTime.Today.AddDays(-1)) return Lang.T("yesterday ", "eile ", "вчера ") + time.ToString("HH:mm");
+                return time.ToString(Lang.T("MMM d, HH:mm", "dd.MM HH:mm", "d MMM, HH:mm"), Lang.Culture);
             }
             catch { return ""; }
         }

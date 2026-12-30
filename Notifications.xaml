@@ -1,7 +1,7 @@
 <Window
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LiteBar teavitused" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Title="[[LiteBar notifications|LiteBar teavitused|Уведомления LiteBar]]" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ResizeMode="NoResize" Topmost="True" SizeToContent="WidthAndHeight">
     <Window.Resources>
         <!-- Üks teavitus -->
@@ -52,16 +52,16 @@
     <Border Width="302" Background="#FF181818" BorderBrush="#FF2C2C2C" BorderThickness="1" CornerRadius="12" Padding="8">
         <StackPanel>
             <Grid Margin="2,0,0,8">
-                <TextBlock Text="Teavitused" Foreground="#FFEDEDED" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <Button x:Name="ClearButton" Style="{StaticResource Link}" HorizontalAlignment="Right" Content="Tühjenda"/>
+                <TextBlock Text="[[Notifications|Teavitused|Уведомления]]" Foreground="#FFEDEDED" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button x:Name="ClearButton" Style="{StaticResource Link}" HorizontalAlignment="Right" Content="[[Clear|Tühjenda|Очистить]]"/>
             </Grid>
             <ScrollViewer x:Name="Scroll" MaxHeight="420" VerticalScrollBarVisibility="Hidden" Focusable="False">
                 <StackPanel x:Name="Items"/>
             </ScrollViewer>
-            <TextBlock x:Name="EmptyText" Text="Teavitusi pole" Foreground="#FF9A9A9A" FontSize="12"
+            <TextBlock x:Name="EmptyText" Text="[[No notifications|Teavitusi pole|Нет уведомлений]]" Foreground="#FF9A9A9A" FontSize="12"
                        HorizontalAlignment="Center" Margin="0,14,0,18" Visibility="Collapsed"/>
             <Button x:Name="WindowsButton" Style="{StaticResource Link}" HorizontalAlignment="Center" Margin="0,0,0,6"
-                    Content="Ava Windowsi teavitused" Visibility="Collapsed"/>
+                    Content="[[Open Windows notifications|Ava Windowsi teavitused|Открыть уведомления Windows]]" Visibility="Collapsed"/>
         </StackPanel>
     </Border>
 </Window>

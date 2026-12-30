@@ -17,7 +17,7 @@ namespace LiteBar
         public SettingsUi()
         {
             Win = new Window();
-            Win.Title = "LiteBar seaded";
+            Win.Title = Lang.T("LiteBar settings", "LiteBar seaded", "Настройки LiteBar");
             Win.Width = 560;
             Win.Height = 660;
             Win.WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -53,29 +53,29 @@ namespace LiteBar
                 sv.Content = stack;
                 sv.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
                 TabItem ti = new TabItem();
-                ti.Header = group;
+                ti.Header = Lang.Pair(group);
                 ti.Content = sv;
                 tabs.Items.Add(ti);
             }
 
             Button addApp = new Button();
-            addApp.Content = "Lisa rakendus dokki…";
+            addApp.Content = Lang.T("Add app to dock…", "Lisa rakendus dokki…", "Добавить приложение в док…");
             addApp.Padding = new Thickness(12, 5, 12, 5);
             addApp.Margin = new Thickness(0, 0, 8, 0);
             addApp.Click += delegate
             {
                 OpenFileDialog dlg = new OpenFileDialog();
-                dlg.Filter = "Rakendused|*.exe;*.lnk";
+                dlg.Filter = Lang.T("Apps", "Rakendused", "Приложения") + "|*.exe;*.lnk";
                 if (dlg.ShowDialog() == true) Shell.PinToDock(dlg.FileName);
             };
 
             Button reset = new Button();
-            reset.Content = "Lähtesta vaikeseaded";
+            reset.Content = Lang.T("Reset to defaults", "Lähtesta vaikeseaded", "Сбросить настройки");
             reset.Padding = new Thickness(12, 5, 12, 5);
             reset.Margin = new Thickness(0, 0, 8, 0);
             reset.Click += delegate
             {
-                if (MessageBox.Show("Lähtesta kõik välimuse seaded vaikeväärtustele?", "LiteBar",
+                if (MessageBox.Show(Lang.T("Reset all settings to their default values?", "Lähtesta kõik välimuse seaded vaikeväärtustele?", "Сбросить все настройки оформления по умолчанию?"), "LiteBar",
                         MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
                 ConfigStore.ResetUi();
                 ConfigStore.Save();
@@ -85,7 +85,7 @@ namespace LiteBar
             };
 
             Button save = new Button();
-            save.Content = "Salvesta ja sulge";
+            save.Content = Lang.T("Save and close", "Salvesta ja sulge", "Сохранить и закрыть");
             save.Padding = new Thickness(14, 5, 14, 5);
             save.IsDefault = true;
             save.Click += delegate { Win.Close(); };
@@ -142,14 +142,14 @@ namespace LiteBar
             if (p.PropertyType == typeof(bool))
             {
                 CheckBox cb = new CheckBox();
-                cb.Content = a.Label;
+                cb.Content = Lang.Pair(a.Label);
                 cb.IsChecked = (bool)p.GetValue(ui, null);
                 cb.Margin = new Thickness(0, 6, 0, 6);
                 cb.Click += delegate { p.SetValue(ui, cb.IsChecked == true, null); Shell.RequestApply(); };
                 return cb;
             }
 
-            Grid row = NewRow(a.Label);
+            Grid row = NewRow(Lang.Pair(a.Label));
 
             // --- number (slider + täpne sisestus) ---
             if (p.PropertyType == typeof(int))
@@ -196,13 +196,19 @@ namespace LiteBar
                 {
                     int idx = k;
                     RadioButton rb = new RadioButton();
-                    rb.Content = labels[k];
+                    rb.Content = Lang.Pair(labels[k]);
                     rb.GroupName = p.Name;
                     rb.SetResourceReference(FrameworkElement.StyleProperty, "OptBtn");
                     rb.IsChecked = (k == curIdx);
                     rb.Checked += delegate
                     {
                         p.SetValue(ui, a.Options[idx], null);
+                        if (p.Name == "Language")
+                        {
+                            // Keel rakendub taaskäivitusega, nii on kõik aknad kohe õiges keeles
+                            if (a.Options[idx] != Lang.Code) { ConfigStore.Save(); Program.Restart(); }
+                            return;
+                        }
                         Shell.RequestApply();
                     };
                     panel.Children.Add(rb);

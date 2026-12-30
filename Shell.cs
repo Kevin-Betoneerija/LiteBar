@@ -380,12 +380,12 @@ namespace LiteBar
         public static void ShowMainMenu(FrameworkElement target)
         {
             ContextMenu cm = new ContextMenu();
-            cm.Items.Add(MenuEntry("Ava menüü", ToggleLauncher));
-            cm.Items.Add(MenuEntry("Seaded", OpenSettings));
-            cm.Items.Add(MenuEntry("Windowsi seaded", OpenWindowsSettings));
-            cm.Items.Add(MenuEntry("Kontrolli uuendusi (" + Updater.CurrentVersion + ")", delegate { Updater.Check(true); }));
+            cm.Items.Add(MenuEntry(Lang.T("Open menu", "Ava menüü", "Открыть меню"), ToggleLauncher));
+            cm.Items.Add(MenuEntry(Lang.T("Settings", "Seaded", "Настройки"), OpenSettings));
+            cm.Items.Add(MenuEntry(Lang.T("Windows settings", "Windowsi seaded", "Параметры Windows"), OpenWindowsSettings));
+            cm.Items.Add(MenuEntry(Lang.T("Check for updates (", "Kontrolli uuendusi (", "Проверить обновления (") + Updater.CurrentVersion + ")", delegate { Updater.Check(true); }));
             cm.Items.Add(new Separator());
-            cm.Items.Add(MenuEntry("Välju LiteBarist", Exit));
+            cm.Items.Add(MenuEntry(Lang.T("Exit LiteBar", "Välju LiteBarist", "Выйти из LiteBar"), Exit));
             cm.PlacementTarget = target;
             cm.IsOpen = true;
         }

@@ -1,4 +1,5 @@
 /target:winexe
+/codepage:65001
 /platform:anycpu
 /out:LiteBar.exe
 /r:PresentationFramework.dll
@@ -29,6 +30,7 @@ ControlCenter.cs
 DockUi.cs
 IconCache.cs
 LauncherUi.cs
+Lang.cs
 Native.cs
 Notifications.cs
 Program.cs

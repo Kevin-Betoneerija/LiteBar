@@ -83,7 +83,7 @@ namespace LiteBar
                 catch (Exception ex)
                 {
                     if (manual) Program.Log(ex);
-                    message = "Uuenduste kontroll ei õnnestunud: " + ex.Message;
+                    message = Lang.T("Could not check for updates: ", "Uuenduste kontroll ei õnnestunud: ", "Не удалось проверить обновления: ") + ex.Message;
                 }
                 finally { Interlocked.Exchange(ref busy, 0); }
                 ui.BeginInvoke(new Action(delegate
@@ -118,10 +118,10 @@ namespace LiteBar
 
         static string Fetch(bool manual)
         {
-            if (ready) return "Uus versioon on valmis, LiteBar taaskäivitub.";
+            if (ready) return Lang.T("A new version is ready, LiteBar will restart.", "Uus versioon on valmis, LiteBar taaskäivitub.", "Новая версия готова, LiteBar перезапустится.");
             string remote = System.Text.Encoding.UTF8.GetString(Download(VersionUrl + "?t=" + DateTime.UtcNow.Ticks)).Trim();
-            if (!Regex.IsMatch(remote, @"^\d{4}-\d{2}-\d{2}-[a-z]$")) throw new InvalidDataException("vigane versiooninumber");
-            if (string.CompareOrdinal(remote, CurrentVersion) <= 0) return "Sul on uusim versioon (" + CurrentVersion + ").";
+            if (!Regex.IsMatch(remote, @"^\d{4}-\d{2}-\d{2}-[a-z]$")) throw new InvalidDataException(Lang.T("bad version number", "vigane versiooninumber", "неверный номер версии"));
+            if (string.CompareOrdinal(remote, CurrentVersion) <= 0) return Lang.T("You have the latest version (", "Sul on uusim versioon (", "У вас последняя версия (") + CurrentVersion + ").";
             if (!manual && File.Exists(BadFile) && File.ReadAllText(BadFile).Trim() == remote) return null;
 
             byte[] zip = Download(ZipUrl);
@@ -130,16 +130,16 @@ namespace LiteBar
             Unpack(zip, WorkDir);
 
             if (File.ReadAllText(Path.Combine(WorkDir, "VERSION.txt")).Trim() != remote)
-                return "Uus versioon pole veel täielikult kohal, proovin hiljem uuesti.";
+                return Lang.T("The new version is not fully available yet, will try again later.", "Uus versioon pole veel täielikult kohal, proovin hiljem uuesti.", "Новая версия ещё не полностью доступна, повторю позже.");
 
             if (!Build())
             {
                 MarkBad(remote);
-                return "Uut versiooni ei õnnestunud ehitada, vana töötab edasi.\nLogi: " + Path.Combine(DataDir, "update-build.log");
+                return Lang.T("Could not build the new version, the old one keeps running.\nLog: ", "Uut versiooni ei õnnestunud ehitada, vana töötab edasi.\nLogi: ", "Не удалось собрать новую версию, старая продолжает работать.\nЖурнал: ") + Path.Combine(DataDir, "update-build.log");
             }
             readyVersion = remote;
             ready = true;
-            return "Leidsin versiooni " + remote + ", LiteBar taaskäivitub.";
+            return Lang.T("Found version ", "Leidsin versiooni ", "Найдена версия ") + remote + Lang.T(", LiteBar will restart.", ", LiteBar taaskäivitub.", ", LiteBar перезапустится.");
         }
 
         /// <summary>GitHubi zipis on kõik failid ühe kausta sees (LiteBar-main/...).</summary>

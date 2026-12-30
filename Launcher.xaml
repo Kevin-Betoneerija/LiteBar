@@ -1,7 +1,7 @@
 <Window
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LiteBar menüü" Width="820" Height="600" WindowStyle="None" AllowsTransparency="True"
+        Title="[[LiteBar menu|LiteBar menüü|Меню LiteBar]]" Width="820" Height="600" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ShowInTaskbar="False" ResizeMode="NoResize" Topmost="True"
         ShowActivated="True" Visibility="Hidden">
     
@@ -32,17 +32,17 @@
                 </Grid>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
                     <TextBlock x:Name="UserNameText" Foreground="{DynamicResource Fg}" FontSize="16" FontWeight="SemiBold"/>
-                    <TextBlock Text="Tere tulemast tagasi" Foreground="{DynamicResource Fg}" Opacity="0.6" FontSize="11"/>
+                    <TextBlock Text="[[Welcome back|Tere tulemast tagasi|С возвращением]]" Foreground="{DynamicResource Fg}" Opacity="0.6" FontSize="11"/>
                 </StackPanel>
                 <WrapPanel x:Name="Folders" Grid.Column="2" VerticalAlignment="Center">
-                    <Button Style="{StaticResource Chip}" Tag="shell:MyComputerFolder" Content="See arvuti"/>
-                    <Button Style="{StaticResource Chip}" Tag="shell:Downloads" Content="Allalaadimised"/>
-                    <Button Style="{StaticResource Chip}" Tag="shell:Personal" Content="Dokumendid"/>
-                    <Button Style="{StaticResource Chip}" Tag="shell:My Pictures" Content="Pildid"/>
-                    <Button Style="{StaticResource Chip}" Tag="shell:My Video" Content="Videod"/>
-                    <Button Style="{StaticResource Chip}" Tag="shell:My Music" Content="Muusika"/>
+                    <Button Style="{StaticResource Chip}" Tag="shell:MyComputerFolder" Content="[[This PC|See arvuti|Этот компьютер]]"/>
+                    <Button Style="{StaticResource Chip}" Tag="shell:Downloads" Content="[[Downloads|Allalaadimised|Загрузки]]"/>
+                    <Button Style="{StaticResource Chip}" Tag="shell:Personal" Content="[[Documents|Dokumendid|Документы]]"/>
+                    <Button Style="{StaticResource Chip}" Tag="shell:My Pictures" Content="[[Pictures|Pildid|Изображения]]"/>
+                    <Button Style="{StaticResource Chip}" Tag="shell:My Video" Content="[[Videos|Videod|Видео]]"/>
+                    <Button Style="{StaticResource Chip}" Tag="shell:My Music" Content="[[Music|Muusika|Музыка]]"/>
                 </WrapPanel>
-                <Button x:Name="CloseBtn" Grid.Column="3" Style="{StaticResource BarButton}" VerticalAlignment="Center" ToolTip="Sulge">
+                <Button x:Name="CloseBtn" Grid.Column="3" Style="{StaticResource BarButton}" VerticalAlignment="Center" ToolTip="[[Close|Sulge|Закрыть]]">
                     <TextBlock Style="{StaticResource GlyphText}" FontSize="12" Text="&#xE711;"/>
                 </Button>
             </Grid>
@@ -57,7 +57,7 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Style="{StaticResource GlyphText}" FontSize="14" Text="&#xE721;" Margin="0,0,10,0" Opacity="0.7"/>
                     <Grid Grid.Column="1">
-                        <TextBlock x:Name="Placeholder" Text="Otsi rakendusi, seadeid… või arvuta" Foreground="{DynamicResource Fg}"
+                        <TextBlock x:Name="Placeholder" Text="[[Search apps, settings… or calculate|Otsi rakendusi, seadeid… või arvuta|Поиск приложений и настроек… или расчёт]]" Foreground="{DynamicResource Fg}"
                                    Opacity="0.5" FontSize="14" IsHitTestVisible="False" VerticalAlignment="Center"/>
                         <TextBox x:Name="SearchBox" Style="{StaticResource SearchBoxStyle}" Background="Transparent"
                                  BorderThickness="0"/>
@@ -67,10 +67,10 @@
 
             <!-- Vahelehed -->
             <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="19,0,19,10">
-                <RadioButton x:Name="TabHome" Style="{StaticResource TabBtn}" GroupName="tabs" Tag="Home" Content="Home"/>
-                <RadioButton x:Name="TabApps" Style="{StaticResource TabBtn}" GroupName="tabs" Tag="Apps" Content="Kõik rakendused"/>
-                <RadioButton x:Name="TabSettings" Style="{StaticResource TabBtn}" GroupName="tabs" Tag="Settings" Content="Süsteemiseaded"/>
-                <RadioButton x:Name="TabActions" Style="{StaticResource TabBtn}" GroupName="tabs" Tag="Actions" Content="Tegevused"/>
+                <RadioButton x:Name="TabHome" Style="{StaticResource TabBtn}" GroupName="tabs" Tag="Home" Content="[[Home|Home|Главная]]"/>
+                <RadioButton x:Name="TabApps" Style="{StaticResource TabBtn}" GroupName="tabs" Tag="Apps" Content="[[All apps|Kõik rakendused|Все приложения]]"/>
+                <RadioButton x:Name="TabSettings" Style="{StaticResource TabBtn}" GroupName="tabs" Tag="Settings" Content="[[System settings|Süsteemiseaded|Параметры системы]]"/>
+                <RadioButton x:Name="TabActions" Style="{StaticResource TabBtn}" GroupName="tabs" Tag="Actions" Content="[[Actions|Tegevused|Действия]]"/>
             </StackPanel>
 
             <!-- Sisu -->
@@ -88,7 +88,7 @@
                     <TextBlock x:Name="EmptyTitle" Foreground="{DynamicResource Fg}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                     <TextBlock x:Name="EmptyHint" Foreground="{DynamicResource Fg}" Opacity="0.6" FontSize="12" TextAlignment="Center"
                                TextWrapping="Wrap" MaxWidth="380" Margin="0,6,0,14"/>
-                    <Button x:Name="BrowseBtn" Style="{StaticResource Chip}" Content="Vaata kõiki rakendusi" FontSize="12"/>
+                    <Button x:Name="BrowseBtn" Style="{StaticResource Chip}" Content="[[View all apps|Vaata kõiki rakendusi|Показать все приложения]]" FontSize="12"/>
                 </StackPanel>
             </Grid>
 
@@ -100,17 +100,17 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel x:Name="MediaPanel" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Meedia" Foreground="{DynamicResource Fg}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="[[Media|Meedia|Медиа]]" Foreground="{DynamicResource Fg}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
                         <Button x:Name="PrevBtn" Style="{StaticResource BarButton}"><TextBlock Style="{StaticResource GlyphText}" FontSize="13" Text="&#xE892;"/></Button>
                         <Button x:Name="PlayBtn" Style="{StaticResource BarButton}"><TextBlock x:Name="PlayGlyph" Style="{StaticResource GlyphText}" FontSize="15" Text="&#xE768;"/></Button>
                         <Button x:Name="NextBtn" Style="{StaticResource BarButton}"><TextBlock Style="{StaticResource GlyphText}" FontSize="13" Text="&#xE893;"/></Button>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="VolBtn" Style="{StaticResource BarButton}" ToolTip="Vaigista (hiireratas muudab helitugevust)"><TextBlock Style="{StaticResource GlyphText}" Text="&#xE767;"/></Button>
-                        <Button x:Name="KbBtn" Style="{StaticResource BarButton}" ToolTip="Klaviatuuri keel"><TextBlock Style="{StaticResource GlyphText}" Text="&#xE765;"/></Button>
-                        <Button x:Name="PowerBtn" Style="{StaticResource BarButton}" ToolTip="Toide"><TextBlock Style="{StaticResource GlyphText}" Text="&#xE7E8;"/></Button>
-                        <Button x:Name="TaskViewBtn" Style="{StaticResource BarButton}" ToolTip="Tegumivaade"><TextBlock Style="{StaticResource GlyphText}" Text="&#xE7C4;"/></Button>
-                        <Button x:Name="DesktopBtn" Style="{StaticResource BarButton}" ToolTip="Näita töölauda"><TextBlock Style="{StaticResource GlyphText}" Text="&#xE7F4;"/></Button>
+                        <Button x:Name="VolBtn" Style="{StaticResource BarButton}" ToolTip="[[Mute (scroll to change volume)|Vaigista (hiireratas muudab helitugevust)|Выключить звук (колесо мыши меняет громкость)]]"><TextBlock Style="{StaticResource GlyphText}" Text="&#xE767;"/></Button>
+                        <Button x:Name="KbBtn" Style="{StaticResource BarButton}" ToolTip="[[Keyboard language|Klaviatuuri keel|Язык клавиатуры]]"><TextBlock Style="{StaticResource GlyphText}" Text="&#xE765;"/></Button>
+                        <Button x:Name="PowerBtn" Style="{StaticResource BarButton}" ToolTip="[[Power|Toide|Питание]]"><TextBlock Style="{StaticResource GlyphText}" Text="&#xE7E8;"/></Button>
+                        <Button x:Name="TaskViewBtn" Style="{StaticResource BarButton}" ToolTip="[[Task view|Tegumivaade|Представление задач]]"><TextBlock Style="{StaticResource GlyphText}" Text="&#xE7C4;"/></Button>
+                        <Button x:Name="DesktopBtn" Style="{StaticResource BarButton}" ToolTip="[[Show desktop|Näita töölauda|Показать рабочий стол]]"><TextBlock Style="{StaticResource GlyphText}" Text="&#xE7F4;"/></Button>
                     </StackPanel>
                 </Grid>
             </Border>

@@ -60,7 +60,7 @@ namespace LiteBar
                 hook = SetWindowsHookEx(13, proc, GetModuleHandle(null), 0);   // WH_KEYBOARD_LL
                 if (hook == IntPtr.Zero)
                 {
-                    Program.Log(new Exception("Windowsi klahvi ei saanud jälgida, viga " + Marshal.GetLastWin32Error()));
+                    Program.Log(new Exception(Lang.T("Could not watch the Windows key, error ", "Windowsi klahvi ei saanud jälgida, viga ", "Не удалось отслеживать клавишу Windows, ошибка ") + Marshal.GetLastWin32Error()));
                     return;
                 }
                 Dispatcher.Run();

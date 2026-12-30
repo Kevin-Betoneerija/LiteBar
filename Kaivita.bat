@@ -10,13 +10,13 @@ fc /b VERSION.txt installed.txt >nul 2>&1 || set NEED=1
 
 if "%NEED%"=="1" (
   taskkill /f /im LiteBar.exe >nul 2>&1
-  echo Ehitan LiteBari, oota paar sekundit...
+  echo Building LiteBar, please wait a few seconds...
   "%FW%\csc.exe" /nologo /lib:"%FW%\WPF" @build.rsp > build.log 2>&1
   if errorlevel 1 (
     echo.
-    echo ===== VIGA - saada allolevad read Claudele =====
+    echo ===== ERROR - send the lines below to Claude =====
     findstr /C:"error" build.log
-    echo ================================================
+    echo ====================================================
     pause
     exit /b 1
   )

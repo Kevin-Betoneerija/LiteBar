@@ -1,7 +1,7 @@
 <Window
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LiteBar dokk" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Title="[[LiteBar dock|LiteBar dokk|Док LiteBar]]" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ResizeMode="NoResize" Topmost="True" ShowActivated="False">
     
 
@@ -11,7 +11,7 @@
             HorizontalAlignment="Center" VerticalAlignment="Bottom">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <Button x:Name="LauncherButton" Style="{StaticResource BarButton}" Margin="{DynamicResource DockItemMargin}"
-                    ToolTip="Menüü">
+                    ToolTip="[[Menu|Menüü|Меню]]">
                 <StackPanel>
                     <Grid Width="{DynamicResource DockIconSize}" Height="{DynamicResource DockIconSize}">
                         <Viewbox x:Name="LauncherDefault">

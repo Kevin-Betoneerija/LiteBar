@@ -59,7 +59,7 @@ namespace LiteBar
         static void Create()
         {
             win = new Window();
-            win.Title = "LiteBar taustaäpid";
+            win.Title = Lang.T("LiteBar background apps", "LiteBar taustaäpid", "Фоновые приложения LiteBar");
             win.WindowStyle = WindowStyle.None;
             win.AllowsTransparency = true;
             win.Background = Brushes.Transparent;
@@ -79,7 +79,7 @@ namespace LiteBar
             panel = new WrapPanel();
             panel.MaxWidth = 5 * 40;
             empty = new TextBlock();
-            empty.Text = "Taustaäppe pole";
+            empty.Text = Lang.T("No background apps", "Taustaäppe pole", "Нет фоновых приложений");
             empty.FontSize = 12;
             empty.Margin = new Thickness(8, 4, 8, 4);
             empty.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
@@ -91,7 +91,7 @@ namespace LiteBar
             border.MouseRightButtonUp += delegate
             {
                 ContextMenu cm = new ContextMenu();
-                cm.Items.Add(Shell.MenuEntry("Käivitusrakenduste seaded", OpenStartupSettings));
+                cm.Items.Add(Shell.MenuEntry(Lang.T("Startup app settings", "Käivitusrakenduste seaded", "Параметры автозагрузки"), OpenStartupSettings));
                 cm.PlacementTarget = border;
                 cm.IsOpen = true;
             };
@@ -244,7 +244,7 @@ namespace LiteBar
             {
                 e.Handled = true;
                 ContextMenu cm = new ContextMenu();
-                cm.Items.Add(Shell.MenuEntry("Käivitusrakenduste seaded", OpenStartupSettings));
+                cm.Items.Add(Shell.MenuEntry(Lang.T("Startup app settings", "Käivitusrakenduste seaded", "Параметры автозагрузки"), OpenStartupSettings));
                 cm.PlacementTarget = b;
                 cm.IsOpen = true;
             };

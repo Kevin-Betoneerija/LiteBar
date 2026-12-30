@@ -214,7 +214,7 @@ namespace LiteBar
         void AddSetting(string name, string uri)
         {
             LaunchEntry e = new LaunchEntry();
-            e.Name = name; e.Sub = "Windowsi seaded"; e.Glyph = "\uE713";
+            e.Name = name; e.Sub = Lang.T("Windows settings", "Windowsi seaded", "Параметры Windows"); e.Glyph = "\uE713";
             e.Run = delegate { OpenUri(uri); };
             settingsList.Add(e);
         }
@@ -229,24 +229,26 @@ namespace LiteBar
         void BuildStaticLists()
         {
             AddSetting("WiFi", "ms-settings:network-wifi"); AddSetting("Bluetooth", "ms-settings:bluetooth");
-            AddSetting("Ekraan", "ms-settings:display"); AddSetting("Heli", "ms-settings:sound");
-            AddSetting("Rakendused ja funktsioonid", "ms-settings:appsfeatures"); AddSetting("Isikupärastamine", "ms-settings:personalization");
-            AddSetting("Windows Update", "ms-settings:windowsupdate"); AddSetting("Võrk ja internet", "ms-settings:network");
-            AddSetting("Teavitused", "ms-settings:notifications"); AddSetting("Aku", "ms-settings:batterysaver");
-            AddSetting("Vaikerakendused", "ms-settings:defaultapps"); AddSetting("Privaatsus", "ms-settings:privacy");
-            AddSetting("Kontod", "ms-settings:yourinfo"); AddSetting("Kuupäev ja kellaaeg", "ms-settings:dateandtime");
-            AddSetting("Keel ja piirkond", "ms-settings:regionlanguage"); AddSetting("Salvestusruum", "ms-settings:storagesense");
-            AddSetting("Toide ja uni", "ms-settings:powersleep"); AddSetting("Käivitusrakendused", "ms-settings:startupapps");
-            AddSetting("Hiir", "ms-settings:mousetouchpad"); AddSetting("Mängurežiim", "ms-settings:gaming-gamemode");
+            AddSetting(Lang.T("Display", "Ekraan", "Экран"), "ms-settings:display"); AddSetting(Lang.T("Sound", "Heli", "Звук"), "ms-settings:sound");
+            AddSetting(Lang.T("Apps & features", "Rakendused ja funktsioonid", "Приложения и возможности"), "ms-settings:appsfeatures"); AddSetting(Lang.T("Personalization", "Isikupärastamine", "Персонализация"), "ms-settings:personalization");
+            AddSetting(Lang.T("Windows Update", "Windows Update", "Центр обновления Windows"), "ms-settings:windowsupdate"); AddSetting(Lang.T("Network & internet", "Võrk ja internet", "Сеть и Интернет"), "ms-settings:network");
+            AddSetting(Lang.T("Notifications", "Teavitused", "Уведомления"), "ms-settings:notifications"); AddSetting(Lang.T("Battery", "Aku", "Батарея"), "ms-settings:batterysaver");
+            AddSetting(Lang.T("Default apps", "Vaikerakendused", "Приложения по умолчанию"), "ms-settings:defaultapps"); AddSetting(Lang.T("Privacy", "Privaatsus", "Конфиденциальность"), "ms-settings:privacy");
+            AddSetting(Lang.T("Accounts", "Kontod", "Учётные записи"), "ms-settings:yourinfo"); AddSetting(Lang.T("Date & time", "Kuupäev ja kellaaeg", "Дата и время"), "ms-settings:dateandtime");
+            AddSetting(Lang.T("Language & region", "Keel ja piirkond", "Язык и регион"), "ms-settings:regionlanguage"); AddSetting(Lang.T("Storage", "Salvestusruum", "Память"), "ms-settings:storagesense");
+            AddSetting(Lang.T("Power & sleep", "Toide ja uni", "Питание и сон"), "ms-settings:powersleep"); AddSetting(Lang.T("Startup apps", "Käivitusrakendused", "Автозагрузка"), "ms-settings:startupapps");
+            AddSetting(Lang.T("Mouse", "Hiir", "Мышь"), "ms-settings:mousetouchpad"); AddSetting(Lang.T("Game mode", "Mängurežiim", "Игровой режим"), "ms-settings:gaming-gamemode");
 
-            AddAction("Lukusta arvuti", "Tegevus", "\uE72E", delegate { RunProcess("rundll32.exe", "user32.dll,LockWorkStation"); });
-            AddAction("Une", "Tegevus", "\uE708", delegate { RunProcess("rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0"); });
-            AddAction("Logi välja", "Tegevus", "\uE7E8", delegate { if (Confirm("Logi välja?")) RunProcess("shutdown", "/l"); });
-            AddAction("Taaskäivita", "Tegevus", "\uE777", delegate { if (Confirm("Taaskäivita arvuti?")) RunProcess("shutdown", "/r /t 0"); });
-            AddAction("Lülita arvuti välja", "Tegevus", "\uE7E8", delegate { if (Confirm("Lülita arvuti välja?")) RunProcess("shutdown", "/s /t 0"); });
-            AddAction("Tegumihaldur", "Tegevus", "\uE9D9", delegate { RunProcess("taskmgr.exe", ""); });
-            AddAction("LiteBar seaded", "LiteBar", "\uE713", delegate { Shell.OpenSettings(); });
-            AddAction("Välju LiteBarist", "LiteBar", "\uE711", delegate { Shell.Exit(); });
+            string action = Lang.T("Action", "Tegevus", "Действие");
+
+            AddAction(Lang.T("Lock computer", "Lukusta arvuti", "Заблокировать компьютер"), action, "\uE72E", delegate { RunProcess("rundll32.exe", "user32.dll,LockWorkStation"); });
+            AddAction(Lang.T("Sleep", "Une", "Спящий режим"), action, "\uE708", delegate { RunProcess("rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0"); });
+            AddAction(Lang.T("Sign out", "Logi välja", "Выйти из системы"), action, "\uE7E8", delegate { if (Confirm(Lang.T("Sign out?", "Logi välja?", "Выйти из системы?"))) RunProcess("shutdown", "/l"); });
+            AddAction(Lang.T("Restart", "Taaskäivita", "Перезагрузить"), action, "\uE777", delegate { if (Confirm(Lang.T("Restart the computer?", "Taaskäivita arvuti?", "Перезагрузить компьютер?"))) RunProcess("shutdown", "/r /t 0"); });
+            AddAction(Lang.T("Shut down", "Lülita arvuti välja", "Выключить компьютер"), action, "\uE7E8", delegate { if (Confirm(Lang.T("Shut down the computer?", "Lülita arvuti välja?", "Выключить компьютер?"))) RunProcess("shutdown", "/s /t 0"); });
+            AddAction(Lang.T("Task Manager", "Tegumihaldur", "Диспетчер задач"), action, "\uE9D9", delegate { RunProcess("taskmgr.exe", ""); });
+            AddAction(Lang.T("LiteBar settings", "LiteBar seaded", "Настройки LiteBar"), "LiteBar", "\uE713", delegate { Shell.OpenSettings(); });
+            AddAction(Lang.T("Exit LiteBar", "Välju LiteBarist", "Выйти из LiteBar"), "LiteBar", "\uE711", delegate { Shell.Exit(); });
         }
 
         /// <summary>Otsib rakendused taustal; uuesti, kui eelmine otsing on üle 5 minuti vana.</summary>
@@ -311,7 +313,7 @@ namespace LiteBar
                 openCategory = null;
             }
 
-            AddGroup("Kinnitatud", pins);
+            AddGroup(Lang.T("Pinned", "Kinnitatud", "Закреплённые"), pins);
             if (apps == null) return homePanel.Children.Count;
 
             UniformGrid grid = new UniformGrid();
@@ -392,7 +394,7 @@ namespace LiteBar
                     FrameworkElement small = Picture(group[i], big / 2);
                     mini.Children.Add(small);
                 }
-                Button more = CellButton(mini, category + ": kõik " + group.Count);
+                Button more = CellButton(mini, AppIndex.Title(category) + Lang.T(": all ", ": kõik ", ": все ") + group.Count);
                 more.Click += delegate { OpenCategory(category); };
                 cells.Children.Add(more);
             }
@@ -413,7 +415,7 @@ namespace LiteBar
             box.MouseLeftButtonUp += delegate { OpenCategory(category); };
 
             TextBlock label = new TextBlock();
-            label.Text = category;
+            label.Text = AppIndex.Title(category);
             label.FontSize = 12;
             label.TextAlignment = TextAlignment.Center;
             label.HorizontalAlignment = HorizontalAlignment.Center;
@@ -481,13 +483,13 @@ namespace LiteBar
             arrow.Height = 12;
             arrow.StrokeThickness = 1.6;
             arrow.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Fg");
-            Button back = CellButton(arrow, "Tagasi (Esc)");
+            Button back = CellButton(arrow, Lang.T("Back (Esc)", "Tagasi (Esc)", "Назад (Esc)"));
             back.Padding = new Thickness(8, 6, 8, 6);
             back.Click += delegate { OpenCategory(null); };
             head.Children.Add(back);
 
             TextBlock title = new TextBlock();
-            title.Text = category;
+            title.Text = AppIndex.Title(category);
             title.FontSize = 14;
             title.FontWeight = FontWeights.SemiBold;
             title.VerticalAlignment = VerticalAlignment.Center;
@@ -566,14 +568,14 @@ namespace LiteBar
             bool pinned = home.Contains(en.PinId, StringComparer.OrdinalIgnoreCase);
 
             ContextMenu cm = new ContextMenu();
-            cm.Items.Add(Shell.MenuEntry(pinned ? "Eemalda menüüst" : "Kinnita menüüsse", delegate
+            cm.Items.Add(Shell.MenuEntry(pinned ? Lang.T("Unpin from menu", "Eemalda menüüst", "Открепить из меню") : Lang.T("Pin to menu", "Kinnita menüüsse", "Закрепить в меню"), delegate
             {
                 if (pinned) home.RemoveAll(delegate(string p) { return string.Equals(p, en.PinId, StringComparison.OrdinalIgnoreCase); });
                 else home.Add(en.PinId);
                 ConfigStore.Save();
                 Refresh();
             }));
-            if (en.Path != null) cm.Items.Add(Shell.MenuEntry("Kinnita dokki", delegate { Shell.PinToDock(en.Path); }));
+            if (en.Path != null) cm.Items.Add(Shell.MenuEntry(Lang.T("Pin to dock", "Kinnita dokki", "Закрепить в доке"), delegate { Shell.PinToDock(en.Path); }));
             cm.PlacementTarget = target;
             cm.IsOpen = true;
         }
@@ -595,7 +597,7 @@ namespace LiteBar
                 string text = Convert.ToDouble(v, CultureInfo.InvariantCulture).ToString("0.######", CultureInfo.CurrentCulture);
                 LaunchEntry e = new LaunchEntry();
                 e.Name = "= " + text;
-                e.Sub = "Enter kopeerib tulemuse";
+                e.Sub = Lang.T("Enter copies the result", "Enter kopeerib tulemuse", "Enter копирует результат");
                 e.Glyph = "\uE8EF";
                 e.Run = delegate { Clipboard.SetText(text); };
                 return e;
@@ -646,7 +648,7 @@ namespace LiteBar
             bool loading = apps == null && (home || tab == TabKind.Apps);
             bool showEmpty = q.Length == 0 && (home ? homeCount == 0 : list.Count == 0 && tab == TabKind.Apps);
             emptyPanel.Visibility = Vis(showEmpty);
-            emptyTitle.Text = loading ? "Laen rakendusi…" : "Rakendusi ei leitud";
+            emptyTitle.Text = loading ? Lang.T("Loading apps…", "Laen rakendusi…", "Загрузка приложений…") : Lang.T("No apps found", "Rakendusi ei leitud", "Приложения не найдены");
             emptyHint.Text = "";
             browseBtn.Visibility = Visibility.Collapsed;
             placeholder.Visibility = Vis(searchBox.Text.Length == 0);

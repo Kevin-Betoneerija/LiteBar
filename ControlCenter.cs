@@ -89,7 +89,7 @@ namespace LiteBar
             Button b = Find<Button>(name);
             b.Click += delegate { click(); };
             b.PreviewMouseRightButtonUp += delegate(object s, MouseButtonEventArgs e) { e.Handled = true; Open(settings); };
-            b.ToolTip = "Paremklõps: seaded";
+            b.ToolTip = Lang.T("Right-click: settings", "Paremklõps: seaded", "Правый щелчок: параметры");
             return b;
         }
 
@@ -211,11 +211,11 @@ namespace LiteBar
         static void ShowPowerMenu(Button target)
         {
             ContextMenu cm = new ContextMenu();
-            cm.Items.Add(PowerEntry("Lukusta", null, "rundll32.exe", "user32.dll,LockWorkStation"));
-            cm.Items.Add(PowerEntry("Unerežiim", null, "rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0"));
-            cm.Items.Add(PowerEntry("Logi välja", "Logi välja?", "shutdown", "/l"));
-            cm.Items.Add(PowerEntry("Taaskäivita", "Taaskäivita arvuti?", "shutdown", "/r /t 0"));
-            cm.Items.Add(PowerEntry("Lülita arvuti välja", "Lülita arvuti välja?", "shutdown", "/s /t 0"));
+            cm.Items.Add(PowerEntry(Lang.T("Lock", "Lukusta", "Заблокировать"), null, "rundll32.exe", "user32.dll,LockWorkStation"));
+            cm.Items.Add(PowerEntry(Lang.T("Sleep", "Unerežiim", "Спящий режим"), null, "rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0"));
+            cm.Items.Add(PowerEntry(Lang.T("Sign out", "Logi välja", "Выйти из системы"), Lang.T("Sign out?", "Logi välja?", "Выйти из системы?"), "shutdown", "/l"));
+            cm.Items.Add(PowerEntry(Lang.T("Restart", "Taaskäivita", "Перезагрузить"), Lang.T("Restart the computer?", "Taaskäivita arvuti?", "Перезагрузить компьютер?"), "shutdown", "/r /t 0"));
+            cm.Items.Add(PowerEntry(Lang.T("Shut down", "Lülita arvuti välja", "Выключить компьютер"), Lang.T("Shut down the computer?", "Lülita arvuti välja?", "Выключить компьютер?"), "shutdown", "/s /t 0"));
             cm.PlacementTarget = target;
             cm.IsOpen = true;
         }
@@ -343,7 +343,7 @@ namespace LiteBar
                             brightness = level < 0 ? -1 : level / 100.0;
                             Show(brightFill, null, brightness);
                             brightSlider.Opacity = level < 0 ? 0.45 : 1;
-                            brightSlider.ToolTip = level < 0 ? "See ekraan ei luba heledust muuta (monitori menüüs lülita DDC/CI sisse)" : null;
+                            brightSlider.ToolTip = level < 0 ? Lang.T("This screen doesn't allow changing brightness (turn on DDC/CI in the monitor's menu)", "See ekraan ei luba heledust muuta (monitori menüüs lülita DDC/CI sisse)", "Этот экран не позволяет менять яркость (включите DDC/CI в меню монитора)") : null;
                         });
                     }
                 }

@@ -1,6 +1,8 @@
 # LiteBar (Windows)
 
 Tee topeltklõps failil Kaivita.bat. Midagi ei pea paigaldama, Windowsi enda C# kompilaator ehitab programmi.
+Keel: äpp on vaikimisi inglise keeles; eesti või vene keele saab valida seadetes (General → Language / Keel / Язык).
+
 Seaded: parem klõps ribal või dokil (ka kiirseadete akna hammasratas). Seaded salvestuvad kausta %AppData%\LiteBar.
 Veateated: %AppData%\LiteBar\error.log
 

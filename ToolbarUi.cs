@@ -121,7 +121,7 @@ namespace LiteBar
             UiSettings ui = ConfigStore.Current.Ui;
             if (ui.ShowClock)
             {
-                try { clockText.Text = DateTime.Now.ToString(ui.ClockFormat); }
+                try { clockText.Text = DateTime.Now.ToString(ui.ClockFormat, Lang.Culture); }
                 catch { clockText.Text = DateTime.Now.ToString("HH:mm"); }
             }
             if (ui.ShowKeyboard) kbText.Text = KeyboardLayoutName();
@@ -135,9 +135,9 @@ namespace LiteBar
                 bool muted;
                 bool ok = AudioDevice.Speaker.TryGet(out level, out muted);
                 volumeIcon.Data = Icons.Get(Icons.Speaker(ok, level, muted));
-                string network = kind == 0 ? "Võrguühendust pole" : "Ühendatud: " + adapter;
-                string sound = !ok ? "Heliseadet pole" : muted ? "Heli vaigistatud" : "Heli " + Math.Round(level * 100) + "%";
-                netSoundButton.ToolTip = network + "\n" + sound + " (hiireratas muudab)";
+                string network = kind == 0 ? Lang.T("No network connection", "Võrguühendust pole", "Нет подключения к сети") : Lang.T("Connected: ", "Ühendatud: ", "Подключено: ") + adapter;
+                string sound = !ok ? Lang.T("No audio device", "Heliseadet pole", "Нет аудиоустройства") : muted ? Lang.T("Sound muted", "Heli vaigistatud", "Звук выключен") : Lang.T("Volume ", "Heli ", "Громкость ") + Math.Round(level * 100) + "%";
+                netSoundButton.ToolTip = network + "\n" + sound + Lang.T(" (scroll to change)", " (hiireratas muudab)", " (колесо мыши меняет)");
             }
         }
 

@@ -15,8 +15,9 @@ namespace LiteBar
             Assembly asm = Assembly.GetExecutingAssembly();
             using (Stream s = asm.GetManifestResourceStream(name))
             {
-                if (s == null) throw new FileNotFoundException("Puudub ressurss: " + name);
-                return XamlReader.Load(s);
+                if (s == null) throw new FileNotFoundException(Lang.T("Missing resource: ", "Puudub ressurss: ", "Отсутствует ресурс: ") + name);
+                using (StreamReader r = new StreamReader(s))
+                    return XamlReader.Parse(Lang.Xaml(r.ReadToEnd()));
             }
         }
     }
@@ -34,6 +35,17 @@ namespace LiteBar
             catch { }
         }
 
+        static bool restart;
+
+        static bool HasArg(string arg) { return Array.IndexOf(Environment.GetCommandLineArgs(), arg) >= 0; }
+
+        /// <summary>Sulgeb LiteBari ja käivitab selle uuesti, seadete aken lahti (nt pärast keele vahetamist).</summary>
+        public static void Restart()
+        {
+            restart = true;
+            Application.Current.Shutdown();
+        }
+
         [STAThread]
         public static void Main()
         {
@@ -45,9 +57,10 @@ namespace LiteBar
 
             // Pärast uuendust: oota, kuni eelmine versioon on mutexi vabastanud
             bool updated = Array.IndexOf(Environment.GetCommandLineArgs(), "--updated") >= 0;
+            bool waitOld = updated || HasArg("--restart");
             bool created;
-            Mutex mutex = new Mutex(!updated, "LiteBar_SingleInstance", out created);
-            if (updated)
+            Mutex mutex = new Mutex(!waitOld, "LiteBar_SingleInstance", out created);
+            if (waitOld)
             {
                 try { if (!mutex.WaitOne(10000)) return; }
                 catch (AbandonedMutexException) { }
@@ -69,11 +82,12 @@ namespace LiteBar
                 {
                     app.Resources.MergedDictionaries.Add((ResourceDictionary)XamlLoader.Load("Resources.xaml"));
                     ConfigStore.Load();
+                    Lang.Set(ConfigStore.Current.Ui.Language);
                 }
                 catch (Exception ex)
                 {
                     Log(ex);
-                    if (!updated) MessageBox.Show(ex.ToString(), "LiteBar viga");
+                    if (!updated) MessageBox.Show(ex.ToString(), Lang.T("LiteBar error", "LiteBar viga", "Ошибка LiteBar"));
                     app.Shutdown();
                     return;
                 }
@@ -84,6 +98,14 @@ namespace LiteBar
                     {
                         Shell.Start();
                         Updater.Start();
+                        if (HasArg("--settings"))
+                        {
+                            // Alles siis, kui riba ja dokk on ennast korra ära joonistanud
+                            DispatcherTimer later = new DispatcherTimer();
+                            later.Interval = TimeSpan.FromSeconds(1.5);
+                            later.Tick += delegate { later.Stop(); Shell.OpenSettings(); };
+                            later.Start();
+                        }
                         if (updated)
                         {
                             // Teata "töötan" alles siis, kui programm on paar sekundit püsti püsinud
@@ -97,7 +119,7 @@ namespace LiteBar
                     {
                         Log(ex);
                         ShellHelper.RestoreSystemTaskbar();
-                        if (!updated) MessageBox.Show(ex.ToString(), "LiteBar viga");
+                        if (!updated) MessageBox.Show(ex.ToString(), Lang.T("LiteBar error", "LiteBar viga", "Ошибка LiteBar"));
                         app.Shutdown();
                     }
                 };
@@ -128,6 +150,12 @@ namespace LiteBar
             app.Run();
             Shell.Cleanup();
             if (Updater.InstallRequested) Updater.Install(mutex);
+            else if (restart)
+            {
+                mutex.ReleaseMutex();
+                try { System.Diagnostics.Process.Start(System.Reflection.Assembly.GetExecutingAssembly().Location, "--restart --settings"); }
+                catch (Exception ex) { Log(ex); }
+            }
             GC.KeepAlive(mutex);
         }
     }
