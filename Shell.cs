@@ -377,7 +377,7 @@ namespace LiteBar
 
         public static void PinToDock(string path) { if (Dock != null) Dock.AddPinned(path); }
 
-        public static void ShowMainMenu(FrameworkElement target)
+        public static ContextMenu ShowMainMenu(FrameworkElement target)
         {
             ContextMenu cm = new ContextMenu();
             cm.Items.Add(MenuEntry(Lang.T("Open menu", "Ava menüü", "Открыть меню"), ToggleLauncher));
@@ -388,6 +388,7 @@ namespace LiteBar
             cm.Items.Add(MenuEntry(Lang.T("Exit LiteBar", "Välju LiteBarist", "Выйти из LiteBar"), Exit));
             cm.PlacementTarget = target;
             cm.IsOpen = true;
+            return cm;
         }
 
         static void OpenWindowsSettings()

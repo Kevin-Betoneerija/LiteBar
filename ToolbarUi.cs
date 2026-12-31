@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -40,10 +41,33 @@ namespace LiteBar
             clockButton.Click += delegate { ShellHelper.WinCombo(0x4E); };       // Win+N
             keyboardButton.Click += delegate { ShellHelper.WinCombo(0x20); };    // Win+Tühik
             netSoundButton.Click += delegate { ControlCenter.Toggle(pill); };
-            menuButton.Click += delegate { ControlCenter.Toggle(pill); };
+            // Viimane nupp avab sama menüü mis parem klõps ribal; teine klõps sulgeb selle
+            ContextMenu barMenu = null;
+            DateTime barMenuClosed = DateTime.MinValue;
+            bool closeOnly = false;
+            menuButton.PreviewMouseLeftButtonDown += delegate
+            {
+                // Avatud menüü sulgub juba hiire allavajutusel, siis ei tohi klõps seda uuesti avada
+                closeOnly = (barMenu != null && barMenu.IsOpen) || (DateTime.UtcNow - barMenuClosed).TotalMilliseconds < 200;
+            };
+            menuButton.Click += delegate
+            {
+                if (closeOnly) { closeOnly = false; if (barMenu != null) barMenu.IsOpen = false; return; }
+                ContextMenu shown = Shell.ShowMainMenu(menuButton);
+                barMenu = shown;
+                DependencyPropertyDescriptor isOpen = DependencyPropertyDescriptor.FromProperty(ContextMenu.IsOpenProperty, typeof(ContextMenu));
+                EventHandler changed = null;
+                changed = delegate
+                {
+                    if (shown.IsOpen) return;
+                    barMenuClosed = DateTime.UtcNow;
+                    isOpen.RemoveValueChanged(shown, changed);
+                };
+                isOpen.AddValueChanged(shown, changed);
+            };
             ControlCenter.OverOpener = delegate
             {
-                return netSoundButton.IsMouseOver || menuButton.IsMouseOver;
+                return netSoundButton.IsMouseOver;
             };
             bellButton.Click += delegate { Notifications.Toggle(pill); };
             Notifications.OverOpener = delegate { return bellButton.IsMouseOver; };

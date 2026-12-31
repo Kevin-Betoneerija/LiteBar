@@ -12,5 +12,5 @@ Automaatse uuendamise saab seadetes välja lülitada.
 
 Riba nool avab taustaäppide ikoonid (saab seadetes välja lülitada).
 Menüü avaleht jagab rakendused automaatselt kategooriaplokkidesse (suured ikoonid on enim avatud; väikestele ikoonidele või ploki nimele vajutades avaneb kogu kategooria). Menüü avaneb klaviatuuri Windowsi klahviga (Win+E, Win+D jt töötavad edasi); selle saab seadetes välja lülitada.
-Riba võrgu ja heli ühine nupp (hiireratas muudab helitugevust) ning liugurite nupp avavad kiirseadete akna (Bluetooth, Wi-Fi, leviala, HDR, tume režiim, öövalgus, heledus, heli, mikrofon, seaded, toide).
+Riba võrgu ja heli ühine nupp (hiireratas muudab helitugevust) avab kiirseadete akna (Bluetooth, Wi-Fi, leviala, HDR, tume režiim, öövalgus, heledus, heli, mikrofon, seaded, toide). Riba viimane (liugurite) nupp avab LiteBari menüü, sama mis parem klõps ribal.
 Kellukese ikoon näitab teavitusi ilma kalendrita (loeb Windowsi teavituste andmebaasi ainult sinu arvutis). Kalender avaneb kella pealt.

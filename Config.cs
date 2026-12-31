@@ -59,7 +59,7 @@ namespace LiteBar
         [Setting("Toolbar|Tööriistariba|Панель", "Clock format|Kellaaja formaat|Формат времени")] public string ClockFormat { get; set; }
         [Setting("Toolbar|Tööriistariba|Панель", "Show keyboard language|Näita klaviatuuri keelt|Показывать язык клавиатуры")] public bool ShowKeyboard { get; set; }
         [Setting("Toolbar|Tööriistariba|Панель", "Show network, sound and notification icons|Näita võrgu, heli ja teavituste ikoone|Показывать значки сети, звука и уведомлений")] public bool ShowStatus { get; set; }
-        [Setting("Toolbar|Tööriistariba|Панель", "Show quick settings button|Näita kiirseadete nuppu|Показывать кнопку быстрых настроек")] public bool ShowMenuButton { get; set; }
+        [Setting("Toolbar|Tööriistariba|Панель", "Show menu button (last icon)|Näita menüünuppu (viimane ikoon)|Показывать кнопку меню (последний значок)")] public bool ShowMenuButton { get; set; }
 
         // ---------------- Menüü ----------------
         [Setting("Menu|Menüü|Меню", "Width|Laius|Ширина", Min = 480, Max = 1600)] public int LauncherWidth { get; set; }
