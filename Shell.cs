@@ -217,10 +217,22 @@ namespace LiteBar
         }
 
         /// <summary>Tõene ainult siis, kui ees on päris täisekraanirakendus (mäng, video) või nimekirjas olev rakendus.</summary>
-        static bool IsFullscreenForeground()
+        static bool IsFullscreenForeground() { return IsFullscreen(Native.GetForegroundWindow()); }
+
+        /// <summary>
+        /// Kui taga on täisekraanis mäng, viib selle alla, et LiteBarist avatav aken ei jääks selle taha
+        /// (muidu tundub, et ikoon ei tööta). Lubab ka avataval programmil end ette tuua.
+        /// </summary>
+        public static void LeaveGame(IntPtr opening)
+        {
+            Native.AllowSetForegroundWindow(-1);
+            IntPtr game = ActiveApp;
+            if (game != IntPtr.Zero && game != opening && IsFullscreen(game)) Native.ShowWindowAsync(game, 6);   // minimeeri
+        }
+
+        static bool IsFullscreen(IntPtr fg)
         {
             UiSettings ui = ConfigStore.Current.Ui;
-            IntPtr fg = Native.GetForegroundWindow();
             if (fg == IntPtr.Zero || !Native.IsWindowVisible(fg) || Native.IsIconic(fg)) return false;
             if (IsOwnWindow(fg)) return false;
 
@@ -245,7 +257,7 @@ namespace LiteBar
 
             // 3) Eksklusiivses täisekraanis mäng (Direct3D)
             int state;
-            if (Native.SHQueryUserNotificationState(out state) == 0 && state == 3) return true;
+            if (fg == Native.GetForegroundWindow() && Native.SHQueryUserNotificationState(out state) == 0 && state == 3) return true;
 
             // 4) Ääristeta täisekraan: aken katab kogu peamise ekraani ja tal pole tiitliriba.
             //    Nähtamatud ja läbiklõpsatavad kihid (overlay'd) ei loe.
@@ -369,6 +381,7 @@ namespace LiteBar
 
         public static void OpenSettings()
         {
+            LeaveGame(IntPtr.Zero);
             if (settings != null) { settings.Win.Activate(); return; }
             settings = new SettingsUi();
             settings.Win.Closed += delegate { settings = null; };
@@ -394,6 +407,7 @@ namespace LiteBar
         static void OpenWindowsSettings()
         {
             ControlCenter.Hide();
+            LeaveGame(IntPtr.Zero);
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:") { UseShellExecute = true }); } catch { }
         }
 

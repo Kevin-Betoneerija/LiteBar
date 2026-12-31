@@ -111,6 +111,7 @@ namespace LiteBar
         static void OpenStartupSettings()
         {
             Hide();
+            Shell.LeaveGame(IntPtr.Zero);
             try { Process.Start(new ProcessStartInfo("ms-settings:startupapps") { UseShellExecute = true }); } catch { }
         }
 
@@ -213,6 +214,7 @@ namespace LiteBar
                 // Kui rakenduse aken on juba ees, viib klõps selle alla
                 if (!doubleClick && MinimizeIfActive(WindowTracker.ExeOfWindow(icon.Hwnd))) { Hide(); return; }
                 // Aken jääb lahti, kuni rakendus võtab fookuse (nii töötab ka topeltklõps)
+                Shell.LeaveGame(icon.Hwnd);
                 TrayHost.LeftClick(icon, doubleClick);
             };
             b.PreviewMouseRightButtonUp += delegate(object s, MouseButtonEventArgs e)
@@ -231,6 +233,7 @@ namespace LiteBar
             {
                 Hide();
                 if (MinimizeIfActive(app.RunningExe)) return;
+                Shell.LeaveGame(IntPtr.Zero);
                 foreach (WinInfo w in WindowTracker.Enumerate(IntPtr.Zero))
                 {
                     if (!SameApp(app.RunningExe, w.Exe)) continue;

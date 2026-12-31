@@ -227,6 +227,7 @@ namespace LiteBar
 
         static void Raise(IntPtr h)
         {
+            Shell.LeaveGame(h);
             if (Native.IsIconic(h)) Native.ShowWindow(h, 9);   // taasta
             Native.SetForegroundWindow(h);
         }
@@ -234,6 +235,7 @@ namespace LiteBar
                 static void Launch(BarItem item)
         {
             if (string.IsNullOrEmpty(item.FilePath)) return;
+            Shell.LeaveGame(IntPtr.Zero);
             try { Process.Start(new ProcessStartInfo(item.FilePath) { UseShellExecute = true }); } catch { }
         }
 

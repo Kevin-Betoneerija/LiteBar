@@ -27,6 +27,7 @@ namespace LiteBar
         public string PinId;                  // menüüsse kinnitamise tunnus
         public string Category;               // avalehe kategooria (null = ei näidata)
         public Action Run;
+        public bool CopyOnly;                 // ainult kopeerib (mängu pole vaja alla panna)
 
         ImageSource icon;
         bool loaded;
@@ -183,8 +184,25 @@ namespace LiteBar
             Win.Activate();
             Native.SetForegroundWindow(hwnd);
             searchBox.Focus();
+            EnsureFocus();
             EnsureIndex();
             Refresh();
+        }
+
+        /// <summary>Kui mäng ei anna menüüle hiirt ja klaviatuuri ära, viib mängu alla ja proovib uuesti.</summary>
+        void EnsureFocus()
+        {
+            System.Windows.Threading.DispatcherTimer t = new System.Windows.Threading.DispatcherTimer();
+            t.Interval = TimeSpan.FromMilliseconds(200);
+            t.Tick += delegate
+            {
+                t.Stop();
+                if (!Win.IsVisible || Native.GetForegroundWindow() == hwnd) return;
+                Shell.LeaveGame(hwnd);
+                Native.SetForegroundWindow(hwnd);
+                searchBox.Focus();
+            };
+            t.Start();
         }
 
         public void HideMenu()
@@ -600,6 +618,7 @@ namespace LiteBar
                 e.Sub = Lang.T("Enter copies the result", "Enter kopeerib tulemuse", "Enter копирует результат");
                 e.Glyph = "\uE8EF";
                 e.Run = delegate { Clipboard.SetText(text); };
+                e.CopyOnly = true;
                 return e;
             }
             catch { return null; }
@@ -698,6 +717,7 @@ namespace LiteBar
                 if (b == null) return;
                 string target = b.Tag as string;
                 if (target == null) return;
+                Shell.LeaveGame(IntPtr.Zero);
                 HideMenu();
                 RunProcess("explorer.exe", target);
             }));
@@ -767,6 +787,7 @@ namespace LiteBar
 
         void RunEntry(LaunchEntry en)
         {
+            if (!en.CopyOnly) Shell.LeaveGame(IntPtr.Zero);
             HideMenu();
             if (en.PinId != null)
             {

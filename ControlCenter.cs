@@ -81,6 +81,7 @@ namespace LiteBar
         static void Open(string target)
         {
             Hide();
+            Shell.LeaveGame(IntPtr.Zero);
             try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); } catch { }
         }
 

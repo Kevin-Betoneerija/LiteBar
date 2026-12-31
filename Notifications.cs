@@ -379,6 +379,7 @@ namespace LiteBar
             card.Click += delegate
             {
                 Hide();
+                Shell.LeaveGame(IntPtr.Zero);
                 try { Process.Start(new ProcessStartInfo("explorer.exe", "\"shell:AppsFolder\\" + appId + "\"") { UseShellExecute = true }); } catch { }
             };
             return card;
