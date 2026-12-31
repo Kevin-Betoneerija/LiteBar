@@ -584,33 +584,42 @@ namespace LiteBar
     /// <summary>Võrguühenduse liik: 0 = pole, 1 = kaabel, 2 = Wi-Fi.</summary>
     internal static class Net
     {
-        static int kind;
+        static int kind = 1;
         static string name = "";
         static DateTime read = DateTime.MinValue;
+        static volatile bool reading;
+        static readonly object gate = new object();
 
+        /// <summary>Annab viimati loetud oleku kohe; uus lugemine käib taustal, sest see võib Windowsis kaua võtta.</summary>
         public static int Kind(out string adapter)
         {
-            if ((DateTime.UtcNow - read).TotalSeconds >= 4)
+            if (!reading && (DateTime.UtcNow - read).TotalSeconds >= 4)
             {
+                reading = true;
                 read = DateTime.UtcNow;
-                kind = 0;
-                name = "";
-                try
-                {
-                    foreach (NetworkInterface n in NetworkInterface.GetAllNetworkInterfaces())
-                    {
-                        if (n.OperationalStatus != OperationalStatus.Up || n.GetIPProperties().GatewayAddresses.Count == 0) continue;
-                        if (n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
-                        {
-                            if (kind == 0) { kind = 2; name = n.Name; }
-                        }
-                        else if (n.NetworkInterfaceType == NetworkInterfaceType.Ethernet) { kind = 1; name = n.Name; }
-                    }
-                }
-                catch { }
+                ThreadPool.QueueUserWorkItem(delegate { try { Read(); } finally { reading = false; } });
             }
-            adapter = name;
-            return kind;
+            lock (gate) { adapter = name; return kind; }
+        }
+
+        static void Read()
+        {
+            int k = 0;
+            string found = "";
+            try
+            {
+                foreach (NetworkInterface n in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (n.OperationalStatus != OperationalStatus.Up || n.GetIPProperties().GatewayAddresses.Count == 0) continue;
+                    if (n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
+                    {
+                        if (k == 0) { k = 2; found = n.Name; }
+                    }
+                    else if (n.NetworkInterfaceType == NetworkInterfaceType.Ethernet) { k = 1; found = n.Name; }
+                }
+            }
+            catch { }
+            lock (gate) { kind = k; name = found; }
         }
     }
 }

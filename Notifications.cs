@@ -238,6 +238,8 @@ namespace LiteBar
             timer.Start();
         }
 
+        public static void Prepare() { if (win == null) Create(); }
+
         public static void Hide()
         {
             if (!IsOpen) return;

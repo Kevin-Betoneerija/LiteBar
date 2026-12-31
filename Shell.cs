@@ -39,8 +39,9 @@ namespace LiteBar
 
             ticker = new DispatcherTimer();
             ticker.Interval = TimeSpan.FromMilliseconds(500);
-            ticker.Tick += delegate { Dock.Tick(); Toolbar.Tick(); };
+            ticker.Tick += delegate { if (!suppressed) { Dock.Tick(); Toolbar.Tick(); } };   // mängu ajal ei tee midagi
             ticker.Start();
+            PreparePanels();
 
             // Peidab Windowsi enda riba pidevalt ja peidab dokki/riba täisekraanirakenduste ajaks
             hideTimer = new DispatcherTimer();
@@ -51,6 +52,25 @@ namespace LiteBar
             debounce = new DispatcherTimer();
             debounce.Interval = TimeSpan.FromMilliseconds(150);
             debounce.Tick += delegate { debounce.Stop(); ApplyAll(); };
+        }
+
+        /// <summary>Loob paneelide aknad vabal hetkel ette, et need avaneksid juba esimesel klikil kiiresti.</summary>
+        static void PreparePanels()
+        {
+            DispatcherTimer t = new DispatcherTimer(DispatcherPriority.ApplicationIdle);
+            t.Interval = TimeSpan.FromSeconds(3);
+            t.Tick += delegate
+            {
+                t.Stop();
+                try
+                {
+                    ControlCenter.Prepare();
+                    Notifications.Prepare();
+                    TrayPopup.Prepare();
+                }
+                catch (Exception ex) { Program.Log(ex); }
+            };
+            t.Start();
         }
 
         public static void Cleanup()
@@ -278,6 +298,7 @@ namespace LiteBar
         }
 
         static int fullscreenHits;
+        static bool wasSuppressed;
         static IntPtr lastForeground;
 
         static void UpdateFullscreen()
@@ -294,6 +315,7 @@ namespace LiteBar
                 suppressed = fs;
                 if (fs)
                 {
+                    wasSuppressed = true;
                     LogHide();
                     TrayPopup.Hide();
                     ControlCenter.Hide();
@@ -307,6 +329,7 @@ namespace LiteBar
             bool changed = fg != lastForeground;
             lastForeground = fg;
             if (suppressed) return;
+            if (wasSuppressed) { wasSuppressed = false; Dock.Tick(); Toolbar.Tick(); }   // kohe värske kell ja ikoonid
 
             // Kui klõps või aknavahetus viis doki/riba teiste alla või peitu, too kohe tagasi
             bool raise = !raw && changed && fg != IntPtr.Zero && !IsOwnWindow(fg);

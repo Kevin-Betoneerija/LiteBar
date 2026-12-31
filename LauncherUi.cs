@@ -210,6 +210,35 @@ namespace LiteBar
             if (!Win.IsVisible) return;
             HiddenAt = DateTime.UtcNow;
             Win.Hide();
+            Win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(Prebuild));
+        }
+
+        /// <summary>Ehitab avalehe valmis, kuni menüü on kinni: siis avaneb see kohe.</summary>
+        void Prebuild()
+        {
+            if (Win.IsVisible || !ready || apps == null) return;
+            try
+            {
+                ApplyLayout();
+                searchBox.Text = "";
+                tab = TabKind.Home;
+                tabHome.IsChecked = true;
+                openCategory = null;
+                Refresh();
+                FrameworkElement root = (FrameworkElement)Win.Content;
+                Size size = new Size(Win.Width, Win.Height);
+                root.Measure(size);
+                root.Arrange(new Rect(size));
+            }
+            catch (Exception ex) { Program.Log(ex); }
+        }
+
+        static bool SameApps(List<LaunchEntry> a, List<LaunchEntry> b)
+        {
+            if (a == null || b == null || a.Count != b.Count) return false;
+            for (int i = 0; i < a.Count; i++)
+                if (a[i].PinId != b[i].PinId || a[i].Name != b[i].Name || a[i].Category != b[i].Category || a[i].IconPath != b[i].IconPath) return false;
+            return true;
         }
 
         // ---------- Andmed ----------
@@ -283,8 +312,9 @@ namespace LiteBar
                 {
                     indexing = false;
                     indexedAt = DateTime.UtcNow;
-                    if (list != null) apps = list;
+                    if (list != null && !SameApps(apps, list)) apps = list;
                     if (Win.IsVisible) Refresh();
+                    else Prebuild();
                 }));
             });
             t.SetApartmentState(ApartmentState.STA);   // Windowsi Shell-objektid nõuavad seda
@@ -313,7 +343,8 @@ namespace LiteBar
         {
             int columns = Math.Max(2, Math.Min(4, (int)((Win.Width - 60) / CellWidth)));
             string key = string.Join("|", ConfigStore.Current.HomePins.ToArray()) + "|" + string.Join("|", ConfigStore.Current.Pinned.ToArray())
-                + "|" + ConfigStore.Current.Ui.LauncherIconSize + "|" + columns + "|" + openCategory;
+                + "|" + ConfigStore.Current.Ui.LauncherIconSize + "|" + columns + "|" + openCategory
+                + "|" + ConfigStore.Current.Launches.Values.Sum();   // järjekord sõltub avamiste arvust
             if (key == homeKey && apps == homeApps) return homePanel.Children.Count;
             homeKey = key;
             homeApps = apps;

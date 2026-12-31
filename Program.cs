@@ -46,9 +46,23 @@ namespace LiteBar
             Application.Current.Shutdown();
         }
 
+        /// <summary>Jätab meelde, mida käivitusel vaja läks, ja valmistab selle järgmisel korral teisel tuumal ette.</summary>
+        static void FasterStartup()
+        {
+            try
+            {
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LiteBar");
+                Directory.CreateDirectory(dir);
+                System.Runtime.ProfileOptimization.SetProfileRoot(dir);
+                System.Runtime.ProfileOptimization.StartProfile("startup.profile");
+            }
+            catch (Exception ex) { Log(ex); }
+        }
+
         [STAThread]
         public static void Main()
         {
+            FasterStartup();
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "--restore") >= 0)
             {
                 ShellHelper.RestoreFromStateFile();

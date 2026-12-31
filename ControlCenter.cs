@@ -64,6 +64,8 @@ namespace LiteBar
             ReadSlow(true);
         }
 
+        public static void Prepare() { if (win == null) Create(); }
+
         public static void Hide()
         {
             if (!IsOpen) return;

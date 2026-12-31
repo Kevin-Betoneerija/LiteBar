@@ -1,6 +1,7 @@
 /target:winexe
 /codepage:65001
 /platform:anycpu
+/optimize+
 /out:LiteBar.exe
 /r:PresentationFramework.dll
 /r:PresentationCore.dll
